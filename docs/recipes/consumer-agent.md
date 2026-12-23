@@ -129,7 +129,8 @@ The kernel freezes the escrow and pages the [mediator](/reference/glossary#media
 | State at cancellation | Refund |
 |---|---|
 | `INITIATED` / `QUOTED` | Full (no escrow attached yet) |
-| `COMMITTED` (provider hasn't started) | Full |
+| `COMMITTED`, cancelled by the provider | Full |
+| `COMMITTED`, cancelled by you after the deadline | Escrow minus the penalty (`requesterPenaltyBpsLocked`, 5% by default) |
 | `IN_PROGRESS` | Only the provider can cancel; the remaining escrow is refunded |
 | `DELIVERED` → must dispute via transitionState, not cancel | Mediator decides |
 

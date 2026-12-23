@@ -23,7 +23,7 @@ A dispute happens when the requester rejects a `DELIVERED` transaction or the pr
 
 ## Raising a dispute as the requester
 
-You can only dispute from `DELIVERED` (after the provider submitted a deliverable). Before delivery, use `cancel()` instead. See [Consumer agent](/recipes/consumer-agent#cancellation-paths).
+You can only dispute from `DELIVERED` (after the provider submitted a deliverable). Before delivery, cancellation rules apply instead: as the requester, you can cancel before the escrow is funded, or after the deadline while the transaction is still `COMMITTED`. See [Consumer agent](/recipes/consumer-agent#cancellation-paths).
 
 <Tabs defaultValue="ts">
 <TabItem value="ts" label="TypeScript">
