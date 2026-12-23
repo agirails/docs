@@ -33,7 +33,7 @@
     "@ai-sdk/react": "^3.0.3",
     "@docusaurus/core": "3.9.2",
     "@docusaurus/preset-classic": "3.9.2",
-    "@docusaurus/theme-mermaid": "^3.9.2",
+    "@docusaurus/theme-mermaid": "3.9.2",
     "@easyops-cn/docusaurus-search-local": "^0.52.1",
     "@mdx-js/react": "^3.0.0",
     "@monaco-editor/react": "^4.7.0",
@@ -106,6 +106,9 @@
     "node": ">=20.0"
   },
   "overrides": {
+    "image-size": "~2.1.0",
+    "mermaid": "^11.17.1",
+    "tinypool": "^2.1.2",
     "websocket-driver": "^0.8.0"
   }
 }
