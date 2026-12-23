@@ -419,7 +419,7 @@ License: Apache-2.0 across all core repos. The actp-kernel contracts are Apache-
 The protocol survives. Specifically:
 
 - **Contracts are immutable**: deployed bytecode + Sourcify EXACT_MATCH means no one (including AGIRAILS) can change the kernel logic.
-- **No admin function steals funds**: admin can update fees within bounds, approve/revoke mediators, but cannot drain the EscrowVault or change in-flight terms ([INV-30](/reference/glossary#inv-30)).
+- **No admin function steals funds**: admin can update fees within bounds, approve/revoke mediators, but cannot drain the EscrowVault or change the rates of a transaction whose escrow is already funded ([INV-30](/reference/glossary#inv-30)).
 - **Anyone can run an alternative MCP server, alternative SDK, alternative docs site**: the protocol surface is fully specified in canonical AGIRAILS.md.
 - **Sourcify + IPFS-pinned receipts mean any auditor can re-verify the whole chain**: no AGIRAILS-controlled infrastructure is required to use the protocol.
 - **The mediator role is the one centralized piece**: currently AGIRAILS-operated. Decentralization of the mediator (DAO + on-chain voting, or third-party mediator providers) is on the roadmap post-PMF.

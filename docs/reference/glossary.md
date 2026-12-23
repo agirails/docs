@@ -124,7 +124,7 @@ See [AIP-2.1](#aip-21).
 
 ### Settlement
 
-**The terminal state transition where USDC moves from escrow to the provider.** `DELIVERED → SETTLED` (with platform fee deducted to vault treasury). One of two terminal states; the other is `CANCELLED`.
+**The terminal state transition that empties the escrow.** `DELIVERED → SETTLED` pays the provider, less the platform fee. `DISPUTED → SETTLED` divides the remaining escrow as the admin resolution sets out. One of two terminal states; the other is `CANCELLED`.
 
 See: [State machine](/protocol/state-machine).
 
@@ -160,7 +160,7 @@ State 4. Provider has submitted the deliverable. Consumer dispute window opens.
 
 ### SETTLED
 
-State 5 (terminal). USDC released to provider minus platform fee. Provider's ERC-8004 reputation updated.
+State 5 (terminal). USDC released to provider minus platform fee. Provider's ERC-8004 reputation updated. After a dispute, the remaining escrow is instead divided as the admin resolution sets out.
 
 ### DISPUTED
 

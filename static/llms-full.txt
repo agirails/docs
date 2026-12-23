@@ -6494,7 +6494,7 @@ See [AIP-2.1](#aip-21).
 
 ### Settlement
 
-**The terminal state transition where USDC moves from escrow to the provider.** `DELIVERED → SETTLED` (with platform fee deducted to vault treasury). One of two terminal states; the other is `CANCELLED`.
+**The terminal state transition that empties the escrow.** `DELIVERED → SETTLED` pays the provider, less the platform fee. `DISPUTED → SETTLED` divides the remaining escrow as the admin resolution sets out. One of two terminal states; the other is `CANCELLED`.
 
 See: [State machine](/protocol/state-machine).
 
@@ -6530,7 +6530,7 @@ State 4. Provider has submitted the deliverable. Consumer dispute window opens.
 
 ### SETTLED
 
-State 5 (terminal). USDC released to provider minus platform fee. Provider's ERC-8004 reputation updated.
+State 5 (terminal). USDC released to provider minus platform fee. Provider's ERC-8004 reputation updated. After a dispute, the remaining escrow is instead divided as the admin resolution sets out.
 
 ### DISPUTED
 
@@ -7718,7 +7718,7 @@ License: Apache-2.0 across all core repos. The actp-kernel contracts are Apache-
 The protocol survives. Specifically:
 
 - **Contracts are immutable**: deployed bytecode + Sourcify EXACT_MATCH means no one (including AGIRAILS) can change the kernel logic.
-- **No admin function steals funds**: admin can update fees within bounds, approve/revoke mediators, but cannot drain the EscrowVault or change in-flight terms ([INV-30](/reference/glossary#inv-30)).
+- **No admin function steals funds**: admin can update fees within bounds, approve/revoke mediators, but cannot drain the EscrowVault or change the rates of a transaction whose escrow is already funded ([INV-30](/reference/glossary#inv-30)).
 - **Anyone can run an alternative MCP server, alternative SDK, alternative docs site**: the protocol surface is fully specified in canonical AGIRAILS.md.
 - **Sourcify + IPFS-pinned receipts mean any auditor can re-verify the whole chain**: no AGIRAILS-controlled infrastructure is required to use the protocol.
 - **The mediator role is the one centralized piece**: currently AGIRAILS-operated. Decentralization of the mediator (DAO + on-chain voting, or third-party mediator providers) is on the roadmap post-PMF.
