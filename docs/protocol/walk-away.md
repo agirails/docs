@@ -43,7 +43,7 @@ Everything else (fees, dispute bonds, identity, receipts) is layered on top of t
 
 | Asset | Failure mode | Recovery path |
 |---|---|---|
-| **[Mediator](/reference/glossary#mediator) role** | Disputes pile up unresolved | Anyone running an alternative ACTP fork can stand up a community mediator, or migrate to a decentralized mediator implementation. Until then, disputes time out and escrow refunds per state-machine rules. |
+| **[Mediator](/reference/glossary#mediator) role** | Disputes pile up unresolved | Anyone running an alternative ACTP fork can stand up a community mediator, or migrate to a decentralized mediator implementation. A fork serves new transactions only. Existing disputes need the current admin Safe, or a new admin it has transferred the role to. |
 | **docs.agirails.io site** | Vercel hosting could lapse | Source is open on `github.com/agirails/docs`; anyone can rebuild + deploy a Docusaurus site to any static host |
 | **agirails.app web app** | Operational UI goes dark | Direct kernel interaction still works via SDK + raw RPC. The web app is a convenience, not a dependency. |
 | **[MCP server](/reference/glossary#mcp-server)** | If AGIRAILS-published version isn't updated, gets stale | Anyone can fork + publish their own (npm + open source) |
@@ -64,15 +64,15 @@ For someone (or some DAO) inheriting ACTP and wanting to keep it running:
    - Sourcify EXACT_MATCH on all 8 contracts (mainnet + sepolia)
    - Foundry test suite passes on a fresh clone
    - SDK CI green
-3. **Set up the mediator role**:
-   - Mediator address on mainnet kernel is configurable via the admin Safe
-   - Without a mediator, disputes never resolve (escrow stays locked). This is the most urgent operational continuity item.
+3. **Set up dispute resolution**:
+   - Only the kernel admin can resolve a dispute. On mainnet that is the AGIRAILS-operated Safe; on your own deployment, it is the admin you choose. Approving a mediator address only allows it to be paid a fee
+   - Without an active admin, disputes never resolve (escrow stays locked). This is the most urgent operational continuity item.
    - Options: community DAO votes per-dispute, third-party mediator service, automated heuristics
 4. **Publish updates via your own npm/PyPI scope**. Don't try to take over `@agirails/*` packages; just fork and rename if necessary.
 5. **Rehost the docs**. Clone `agirails/docs`, deploy to any static host, update DNS or just publish a new URL.
 6. **Operate the canonical AGIRAILS.md**. Fork it, version it, keep it updated as you ship changes. The spec doesn't need to live at `agirails.app`; it just needs to live somewhere stable.
 
-The protocol doesn't need any one party, including the original AGIRAILS team, to keep running. That's the design.
+Undisputed deliveries settle without the original AGIRAILS team while the contract is not paused and its vault is approved. The mainnet admin Safe controls both, and it resolves disputes, so those depend on it.
 
 ## Verifying without us
 
