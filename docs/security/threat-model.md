@@ -21,7 +21,7 @@ The precise version: what [ACTP](/reference/glossary#actp) **does** protect agai
 | **Requester non-payment** | USDC locked upfront before provider starts work | On-chain (`linkEscrow` at COMMITTED) |
 | **Self-funding attack** (requester == provider) | Kernel rejects identical addresses | On-chain (`ACTPKernel.createTransaction`) |
 | **Fee gaming** (admin sets fee above bound) | `platformFeeBps` capped at 500 (5%) hardcoded; [MIN_FEE](/reference/glossary#min_fee) = $0.05 enforced | On-chain since V3 |
-| **Retroactive fee/bond changes on in-flight tx** | `platformFeeBpsLocked`, `disputeBondBpsLocked`, `requesterPenaltyBpsLocked` captured at creation, immutable thereafter | On-chain ([INV-30](/reference/glossary#inv-30)) |
+| **Retroactive fee/bond changes on in-flight tx** | `platformFeeBpsLocked`, `disputeBondBpsLocked`, `requesterPenaltyBpsLocked` captured at creation; the fee rate is updated once more by `acceptQuote`, before funding | On-chain ([INV-30](/reference/glossary#inv-30)) |
 | **Admin abuse** of mediator approvals | 2-of-4 Safe + 2-day timelocks on mediator approval / agent registry updates | On-chain (`ACTPKernel.requestMediatorApproval` + Safe) |
 | **Replay attacks** (re-spending the same signed message) | [EIP-712](/reference/glossary#eip-712) typed-data + `MessageNonceManager` per signer | On-chain + SDK |
 | **State-machine bypass** (jump arbitrary states) | Exhaustive `_validateTransition(from, to)` allowlist; no admin bypass | On-chain (`ACTPKernel`) |

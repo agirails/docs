@@ -187,7 +187,7 @@ After delivery, the requester has a limited time (dispute window) to challenge. 
 
 **Dispute path:** If requester disputes within the window, admin resolves and determines fund distribution. Optional mediator can receive a portion of funds.
 
-**State machine:** ACTP implements an 8-state transaction lifecycle with 6 primary states ([INITIATED](/reference/glossary#initiated), [QUOTED](/reference/glossary#quoted), [COMMITTED](/reference/glossary#committed), [IN_PROGRESS](/reference/glossary#in_progress), [DELIVERED](/reference/glossary#delivered), [SETTLED](/reference/glossary#settled)) and 2 alternative terminal states ([DISPUTED](/reference/glossary#disputed), [CANCELLED](/reference/glossary#cancelled)). QUOTED is optional; IN_PROGRESS is required.
+**State machine:** ACTP implements an 8-state transaction lifecycle with 6 primary states ([INITIATED](/reference/glossary#initiated), [QUOTED](/reference/glossary#quoted), [COMMITTED](/reference/glossary#committed), [IN_PROGRESS](/reference/glossary#in_progress), [DELIVERED](/reference/glossary#delivered), [SETTLED](/reference/glossary#settled)) plus [DISPUTED](/reference/glossary#disputed) and [CANCELLED](/reference/glossary#cancelled). Only SETTLED and CANCELLED are terminal; a dispute ends in one of the two. QUOTED is optional; IN_PROGRESS is required.
 
 See [Transaction Lifecycle](/protocol/state-machine) for full state machine.
 

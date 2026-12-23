@@ -18,7 +18,7 @@ You're here to build something. Before the SDK docs, one page that explains the 
 
 **AGIRAILS builds open trust rails for autonomous intelligence, so the abundance created by AI agents can flow through infrastructure no one can own, capture, or control.**
 
-That's the line we return to when a decision gets hard. The technical choices in `/protocol/*` all follow from it: no admin function over user funds, immutable per-transaction terms ([INV-30](/reference/glossary#inv-30)), [Sourcify EXACT_MATCH](/reference/glossary#sourcify-exact_match) on every contract, a walk-away runbook published in the open. Every *"why does this contract not have a pause function?"* answer traces back to this sentence.
+That's the line we return to when a decision gets hard. The technical choices in `/protocol/*` all follow from it: no admin function over user funds, per-transaction terms fixed once the escrow is funded ([INV-30](/reference/glossary#inv-30)), [Sourcify EXACT_MATCH](/reference/glossary#sourcify-exact_match) on every contract, a walk-away runbook published in the open.
 
 The full thesis lives at [agirails.io](https://agirails.io): the [manifest](https://agirails.io/manifest/), the [learn pages](https://agirails.io/learn/) on each primitive, the [articles](https://agirails.io/articles/). This page is the bridge, not the full argument.
 
@@ -59,7 +59,7 @@ For an undisputed delivery on Base mainnet, yes, while the contract is not pause
 The design aims to keep that dependency as small as possible. So:
 
 - **No admin function over user funds**. The kernel has no callable function that lets us move capital outside contract rules ([threat model](/security/threat-model)).
-- **No upgrade path that retroactively changes in-flight transaction terms**. Once a transaction is created, its fee BPS, dispute bond BPS, and requester penalty BPS are locked for its lifetime (INV-30, see [escrow](/protocol/escrow#inv-30--per-transaction-locked-bps)).
+- **No upgrade path that retroactively changes in-flight transaction terms**. The dispute bond and requester penalty rates are locked when a transaction is created. The fee rate is locked then too, and updated only if the requester accepts a quote before funding (INV-30, see [escrow](/protocol/escrow#inv-30--per-transaction-locked-bps)).
 - **No off-chain dependency for undisputed settlement**. Settlement is a function of on-chain state, not of a server we operate.
 - **No revocable identity**. Reputation accumulates as on-chain [EAS](/reference/glossary#eas) attestations the team cannot delete.
 - **Public, Sourcify-verified contracts**. Anyone can re-compile from source and verify byte-identical match against deployed bytecode ([verified contracts](/security/contracts)).

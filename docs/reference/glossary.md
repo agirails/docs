@@ -104,7 +104,7 @@ See: [Fee model](/protocol/fees).
 
 ### INV-30
 
-**Per-transaction locked BPS invariant.** When a transaction is created (`INITIATED`), three values are captured into transaction state and become immutable for its entire lifetime: `platformFeeBpsLocked`, `disputeBondBpsLocked`, `requesterPenaltyBpsLocked`. Admin updates to global BPS values do not retroactively affect in-flight transactions.
+**Per-transaction locked BPS invariant.** When a transaction is created (`INITIATED`), three values are captured into transaction state: `platformFeeBpsLocked`, `disputeBondBpsLocked`, `requesterPenaltyBpsLocked`. `acceptQuote` updates the fee rate once more before funding. Admin updates to global BPS values do not affect transactions whose escrow is already funded.
 
 See: [Escrow](/protocol/escrow#inv-30--per-transaction-locked-bps).
 
@@ -148,7 +148,7 @@ State 1. Provider has responded with a signed price quote. Quote hash committed 
 
 ### COMMITTED
 
-State 2. Quote accepted, USDC locked in EscrowVault. Either party can transition to `IN_PROGRESS` or `CANCELLED`.
+State 2. Quote accepted, USDC locked in EscrowVault. The provider can move it to `IN_PROGRESS` or cancel it at any time. The requester can cancel it once the deadline has passed.
 
 ### IN_PROGRESS
 

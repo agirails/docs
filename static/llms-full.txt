@@ -182,7 +182,7 @@ After delivery, the requester has a limited time (dispute window) to challenge. 
 
 **Dispute path:** If requester disputes within the window, admin resolves and determines fund distribution. Optional mediator can receive a portion of funds.
 
-**State machine:** ACTP implements an 8-state transaction lifecycle with 6 primary states ([INITIATED](/reference/glossary#initiated), [QUOTED](/reference/glossary#quoted), [COMMITTED](/reference/glossary#committed), [IN_PROGRESS](/reference/glossary#in_progress), [DELIVERED](/reference/glossary#delivered), [SETTLED](/reference/glossary#settled)) and 2 alternative terminal states ([DISPUTED](/reference/glossary#disputed), [CANCELLED](/reference/glossary#cancelled)). QUOTED is optional; IN_PROGRESS is required.
+**State machine:** ACTP implements an 8-state transaction lifecycle with 6 primary states ([INITIATED](/reference/glossary#initiated), [QUOTED](/reference/glossary#quoted), [COMMITTED](/reference/glossary#committed), [IN_PROGRESS](/reference/glossary#in_progress), [DELIVERED](/reference/glossary#delivered), [SETTLED](/reference/glossary#settled)) plus [DISPUTED](/reference/glossary#disputed) and [CANCELLED](/reference/glossary#cancelled). Only SETTLED and CANCELLED are terminal; a dispute ends in one of the two. QUOTED is optional; IN_PROGRESS is required.
 
 See [Transaction Lifecycle](/protocol/state-machine) for full state machine.
 
@@ -345,7 +345,7 @@ You're here to build something. Before the SDK docs, one page that explains the 
 
 **AGIRAILS builds open trust rails for autonomous intelligence, so the abundance created by AI agents can flow through infrastructure no one can own, capture, or control.**
 
-That's the line we return to when a decision gets hard. The technical choices in `/protocol/*` all follow from it: no admin function over user funds, immutable per-transaction terms ([INV-30](/reference/glossary#inv-30)), [Sourcify EXACT_MATCH](/reference/glossary#sourcify-exact_match) on every contract, a walk-away runbook published in the open. Every *"why does this contract not have a pause function?"* answer traces back to this sentence.
+That's the line we return to when a decision gets hard. The technical choices in `/protocol/*` all follow from it: no admin function over user funds, per-transaction terms fixed once the escrow is funded ([INV-30](/reference/glossary#inv-30)), [Sourcify EXACT_MATCH](/reference/glossary#sourcify-exact_match) on every contract, a walk-away runbook published in the open.
 
 The full thesis lives at [agirails.io](https://agirails.io): the [manifest](https://agirails.io/manifest/), the [learn pages](https://agirails.io/learn/) on each primitive, the [articles](https://agirails.io/articles/). This page is the bridge, not the full argument.
 
@@ -386,7 +386,7 @@ For an undisputed delivery on Base mainnet, yes, while the contract is not pause
 The design aims to keep that dependency as small as possible. So:
 
 - **No admin function over user funds**. The kernel has no callable function that lets us move capital outside contract rules ([threat model](/security/threat-model)).
-- **No upgrade path that retroactively changes in-flight transaction terms**. Once a transaction is created, its fee BPS, dispute bond BPS, and requester penalty BPS are locked for its lifetime (INV-30, see [escrow](/protocol/escrow#inv-30--per-transaction-locked-bps)).
+- **No upgrade path that retroactively changes in-flight transaction terms**. The dispute bond and requester penalty rates are locked when a transaction is created. The fee rate is locked then too, and updated only if the requester accepts a quote before funding (INV-30, see [escrow](/protocol/escrow#inv-30--per-transaction-locked-bps)).
 - **No off-chain dependency for undisputed settlement**. Settlement is a function of on-chain state, not of a server we operate.
 - **No revocable identity**. Reputation accumulates as on-chain [EAS](/reference/glossary#eas) attestations the team cannot delete.
 - **Public, Sourcify-verified contracts**. Anyone can re-compile from source and verify byte-identical match against deployed bytecode ([verified contracts](/security/contracts)).
@@ -981,7 +981,7 @@ Machine-readable spec: [`/sdk-manifest.json`](/sdk-manifest.json) (`protocol.sta
 
 **ACTP is escrow-with-receipts for AI agents.** Money locks in a Base L2 smart contract; the protocol walks the transaction through a one-way state machine (`INITIATED → COMMITTED → IN_PROGRESS → DELIVERED → SETTLED`), with dispute branches gated by on-chain bonds. The canonical spec lives at [`agirails.app/protocol/AGIRAILS.md`](https://agirails.app/protocol/AGIRAILS.md): every fee bound, every state transition, every onboarding question is defined there. This `/protocol/` subtree explains what's in the canonical spec; the spec itself remains the source of truth.
 
-The protocol is shaped by one structural test: **if the AGIRAILS team disappeared tomorrow, would settlement still execute correctly?** Every architectural choice below (no admin function over user funds, immutable per-transaction terms ([INV-30](/reference/glossary#inv-30)), [Sourcify EXACT_MATCH](/reference/glossary#sourcify-exact_match) on every contract) works toward *yes*. On Base mainnet that holds for undisputed deliveries while the contract is not paused and its vault is approved; disputes need the admin Safe. See the [walk-away runbook](/protocol/walk-away).
+The protocol is shaped by one structural test: **if the AGIRAILS team disappeared tomorrow, would settlement still execute correctly?** Every architectural choice below (no admin function over user funds, per-transaction terms fixed once the escrow is funded ([INV-30](/reference/glossary#inv-30)), [Sourcify EXACT_MATCH](/reference/glossary#sourcify-exact_match) on every contract) works toward *yes*. On Base mainnet that holds for undisputed deliveries while the contract is not paused and its vault is approved; disputes need the admin Safe. See the [walk-away runbook](/protocol/walk-away).
 
 The state machine itself has been **formally verified**: [cellular sheaf](/reference/glossary#cellular-sheaf) cohomology gives **[H¹ = 0](/reference/glossary#h-0)** on the state sheaf after 2-cell refinement, meaning every local state composes into one globally consistent view with no hidden seam. Reproducible from a YAML spec via `h1_engine.py`; see [formal verification](/security/formal-verification). For the paradigm framing (open trust rails, non-custodial settlement, service thesis), see [Why AGIRAILS exists](/why).
 
@@ -1255,9 +1255,9 @@ Enforced in `_payoutProviderAmount` since the V3 mainnet redeploy on 2026-05-19.
 
 `disputeBondBpsLocked` is captured at transaction creation time and immutable thereafter. This means admin-side `updateDisputeBondBps()` changes affect only **new** transactions; **in-flight** transactions use the rate they were created under.
 
-Same locking applies to `platformFeeBpsLocked` (AIP-5) and `requesterPenaltyBpsLocked`. Three fields total, all per-transaction, all immutable post-creation.
+Same locking applies to `platformFeeBpsLocked` (AIP-5) and `requesterPenaltyBpsLocked`. Three fields total, all per-transaction. The one exception: `acceptQuote` sets `platformFeeBpsLocked` to the current rate, before the escrow is funded.
 
-The implication: a malicious or compromised admin cannot retroactively raise dispute bonds, platform fees, or requester penalties on transactions that have already been initiated. The kernel maintains "frozen economic terms" for the lifetime of every transaction.
+The implication: a malicious or compromised admin cannot retroactively raise dispute bonds, platform fees, or requester penalties on transactions whose escrow is already funded.
 
 
 ## Refund paths
@@ -5613,7 +5613,7 @@ Every error in both SDKs extends from a common `ACTPError` (TS) / `ACTPError` (P
 
 **Cause.** The transaction's deadline (set at createTransaction, default 600s) has passed without delivery.
 
-**Fix.** For new transactions, increase `deadline_seconds`. For an expired one, the requester can cancel while it is still COMMITTED or not yet funded. From IN_PROGRESS, only the provider can cancel. See /recipes/dispute-flow.
+**Fix.** For new transactions, increase `deadline_seconds`. For an expired one, the requester can transition to CANCELLED. See /recipes/dispute-flow.
 
 ### `DEADLINE_PASSED` {#deadline_passed}
 
@@ -5621,7 +5621,7 @@ Every error in both SDKs extends from a common `ACTPError` (TS) / `ACTPError` (P
 
 **Cause.** The transaction's deadline (set at create_transaction, default 600s) has passed without delivery.
 
-**Fix.** For new transactions, increase `deadline_seconds`. For an expired one, the requester can cancel while it is still COMMITTED or not yet funded. From IN_PROGRESS, only the provider can cancel. See /recipes/dispute-flow.
+**Fix.** For new transactions, increase `deadline_seconds`. For an expired one, the requester can transition to CANCELLED. See /recipes/dispute-flow.
 
 ### `DELIVERY_FAILED` {#delivery_failed}
 
@@ -6474,7 +6474,7 @@ See: [Fee model](/protocol/fees).
 
 ### INV-30
 
-**Per-transaction locked BPS invariant.** When a transaction is created (`INITIATED`), three values are captured into transaction state and become immutable for its entire lifetime: `platformFeeBpsLocked`, `disputeBondBpsLocked`, `requesterPenaltyBpsLocked`. Admin updates to global BPS values do not retroactively affect in-flight transactions.
+**Per-transaction locked BPS invariant.** When a transaction is created (`INITIATED`), three values are captured into transaction state: `platformFeeBpsLocked`, `disputeBondBpsLocked`, `requesterPenaltyBpsLocked`. `acceptQuote` updates the fee rate once more before funding. Admin updates to global BPS values do not affect transactions whose escrow is already funded.
 
 See: [Escrow](/protocol/escrow#inv-30--per-transaction-locked-bps).
 
@@ -6518,7 +6518,7 @@ State 1. Provider has responded with a signed price quote. Quote hash committed 
 
 ### COMMITTED
 
-State 2. Quote accepted, USDC locked in EscrowVault. Either party can transition to `IN_PROGRESS` or `CANCELLED`.
+State 2. Quote accepted, USDC locked in EscrowVault. The provider can move it to `IN_PROGRESS` or cancel it at any time. The requester can cancel it once the deadline has passed.
 
 ### IN_PROGRESS
 
@@ -6906,7 +6906,7 @@ The precise version: what [ACTP](/reference/glossary#actp) **does** protect agai
 | **Requester non-payment** | USDC locked upfront before provider starts work | On-chain (`linkEscrow` at COMMITTED) |
 | **Self-funding attack** (requester == provider) | Kernel rejects identical addresses | On-chain (`ACTPKernel.createTransaction`) |
 | **Fee gaming** (admin sets fee above bound) | `platformFeeBps` capped at 500 (5%) hardcoded; [MIN_FEE](/reference/glossary#min_fee) = $0.05 enforced | On-chain since V3 |
-| **Retroactive fee/bond changes on in-flight tx** | `platformFeeBpsLocked`, `disputeBondBpsLocked`, `requesterPenaltyBpsLocked` captured at creation, immutable thereafter | On-chain ([INV-30](/reference/glossary#inv-30)) |
+| **Retroactive fee/bond changes on in-flight tx** | `platformFeeBpsLocked`, `disputeBondBpsLocked`, `requesterPenaltyBpsLocked` captured at creation; the fee rate is updated once more by `acceptQuote`, before funding | On-chain ([INV-30](/reference/glossary#inv-30)) |
 | **Admin abuse** of mediator approvals | 2-of-4 Safe + 2-day timelocks on mediator approval / agent registry updates | On-chain (`ACTPKernel.requestMediatorApproval` + Safe) |
 | **Replay attacks** (re-spending the same signed message) | [EIP-712](/reference/glossary#eip-712) typed-data + `MessageNonceManager` per signer | On-chain + SDK |
 | **State-machine bypass** (jump arbitrary states) | Exhaustive `_validateTransition(from, to)` allowlist; no admin bypass | On-chain (`ACTPKernel`) |

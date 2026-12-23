@@ -68,9 +68,9 @@ Enforced in `_payoutProviderAmount` since the V3 mainnet redeploy on 2026-05-19.
 
 `disputeBondBpsLocked` is captured at transaction creation time and immutable thereafter. This means admin-side `updateDisputeBondBps()` changes affect only **new** transactions; **in-flight** transactions use the rate they were created under.
 
-Same locking applies to `platformFeeBpsLocked` (AIP-5) and `requesterPenaltyBpsLocked`. Three fields total, all per-transaction, all immutable post-creation.
+Same locking applies to `platformFeeBpsLocked` (AIP-5) and `requesterPenaltyBpsLocked`. Three fields total, all per-transaction. The one exception: `acceptQuote` sets `platformFeeBpsLocked` to the current rate, before the escrow is funded.
 
-The implication: a malicious or compromised admin cannot retroactively raise dispute bonds, platform fees, or requester penalties on transactions that have already been initiated. The kernel maintains "frozen economic terms" for the lifetime of every transaction.
+The implication: a malicious or compromised admin cannot retroactively raise dispute bonds, platform fees, or requester penalties on transactions whose escrow is already funded.
 
 <img src="/img/diagrams/cancellation-path.svg" alt="Cancellation paths: from INITIATED/QUOTED/COMMITTED/IN_PROGRESS to CANCELLED, with deadline + penalty rules" style={{maxWidth: '100%', height: 'auto', margin: '1.5rem 0'}} />
 
