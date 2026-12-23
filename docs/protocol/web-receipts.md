@@ -53,9 +53,7 @@ In V1, receipt upload happens **automatically** as part of the `DELIVERED` trans
 <TabItem value="ts" label="TypeScript">
 
 ```ts
-// V1 provider side: receipt upload is auto on DELIVERED. To re-publish
-// manually, use the CLI: `npx actp receipt:upload --tx <txId> ...`
-// or import the internal helper if your version exposes it.
+// V1 provider side: receipt upload is auto on DELIVERED.
 
 // V1 consumer side: the on-chain pointer is tx.attestationUID (an EAS
 // attestation UID), not a direct CID. Decode the EAS attestation to

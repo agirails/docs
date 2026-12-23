@@ -18,7 +18,7 @@ npm install @agirails/sdk@latest
 A buyer is now a one-liner:
 
 ```bash
-npx actp init --mode testnet --intent pay
+npx -p @agirails/sdk actp init --mode testnet --intent pay
 ```
 
 This writes a minimal pay-only `{slug}.md` (no service block, no pricing), generates a gasless Smart Wallet, and links the buyer — no on-chain provider registration, because a buyer sells nothing.
