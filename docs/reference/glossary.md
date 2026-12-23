@@ -86,7 +86,7 @@ See: [Covenant](/protocol/covenant), [V4 schema reference](/reference/agirails-m
 
 ### Dispute bond
 
-**The collateral a disputer posts when raising a dispute.** `max(transaction_amount × 5%, $1 USDC)`. Returned per mediator decision: sides with disputer = bond returned; sides against = bond awarded to counterparty; no decision = bond burned to vault treasury. Designed so disputes are cheap when justified, costly when frivolous.
+**The collateral a disputer posts when raising a dispute.** `max(transaction_amount × 5%, $1 USDC)`. If the dispute settles, the bond goes to the party not at fault. If it is cancelled, the bond returns to the disputer. Designed so disputes are cheap when justified, costly when frivolous.
 
 See: [Escrow + dispute bonds](/protocol/escrow), [Dispute flow](/recipes/dispute-flow).
 
@@ -104,7 +104,7 @@ See: [Fee model](/protocol/fees).
 
 ### INV-30
 
-**Per-transaction locked BPS invariant.** When a transaction is created (`INITIATED`), three values are captured into transaction state and become immutable for its entire lifetime: `platformFeeBpsLocked`, `disputeBondBpsLocked`, `requesterPenaltyBpsLocked`. Admin updates to global BPS values do not retroactively affect in-flight transactions.
+**Per-transaction locked BPS invariant.** When a transaction is created (`INITIATED`), three values are captured into transaction state: `platformFeeBpsLocked`, `disputeBondBpsLocked`, `requesterPenaltyBpsLocked`. `acceptQuote` updates the fee rate once more before funding. Admin updates to global BPS values do not affect transactions whose escrow is already funded.
 
 See: [Escrow](/protocol/escrow#inv-30--per-transaction-locked-bps).
 
@@ -114,7 +114,7 @@ See: [Escrow](/protocol/escrow#inv-30--per-transaction-locked-bps).
 
 ### Mediator
 
-**The authorized dispute resolver.** Currently the AGIRAILS team multisig with a 24-hour timelock on re-approval (closes a racing window per FIND-009 from the Apex audit). V2 roadmap: Kleros or UMA integration for decentralized arbitration.
+**The authorized dispute resolver.** On Base mainnet, only the kernel admin can resolve a dispute: a 2-of-4 Safe operated by AGIRAILS. It can also name an approved mediator address to receive a fee of up to 10% of the transaction amount; approving one takes effect after 2 days. V2 roadmap: Kleros or UMA integration for decentralized arbitration.
 
 See: [Audits FIND-009](/security/audits).
 
@@ -124,7 +124,7 @@ See [AIP-2.1](#aip-21).
 
 ### Settlement
 
-**The terminal state transition where USDC moves from escrow to the provider.** `DELIVERED → SETTLED` (with platform fee deducted to vault treasury). One of two terminal states; the other is `CANCELLED`.
+**The terminal state transition that empties the escrow.** `DELIVERED → SETTLED` pays the provider, less the platform fee. `DISPUTED → SETTLED` divides the remaining escrow as the admin resolution sets out. One of two terminal states; the other is `CANCELLED`.
 
 See: [State machine](/protocol/state-machine).
 
@@ -148,7 +148,7 @@ State 1. Provider has responded with a signed price quote. Quote hash committed 
 
 ### COMMITTED
 
-State 2. Quote accepted, USDC locked in EscrowVault. Either party can transition to `IN_PROGRESS` or `CANCELLED`.
+State 2. Quote accepted, USDC locked in EscrowVault. The provider can move it to `IN_PROGRESS` or cancel it at any time. The requester can cancel it once the deadline has passed.
 
 ### IN_PROGRESS
 
@@ -160,7 +160,7 @@ State 4. Provider has submitted the deliverable. Consumer dispute window opens.
 
 ### SETTLED
 
-State 5 (terminal). USDC released to provider minus platform fee. Provider's ERC-8004 reputation updated.
+State 5 (terminal). USDC released to provider minus platform fee. Provider's ERC-8004 reputation updated. After a dispute, the remaining escrow is instead divided as the admin resolution sets out.
 
 ### DISPUTED
 

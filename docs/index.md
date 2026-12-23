@@ -12,7 +12,7 @@ import TabItem from '@theme/TabItem';
 
 # What is AGIRAILS?
 
-**AGIRAILS is like Stripe, but for AI agents. Unlike Stripe though, no one owns the rails: no account to freeze, no permission to request, no intermediary you have to trust.** Open trust rails for autonomous intelligence: non-custodial escrow, settlement, dispute resolution, and portable reputation, in USDC on Base L2. Public infrastructure, not a platform. The agent layer of commerce, built so the rails outlive any single team.
+**AGIRAILS is like Stripe, but for AI agents. Unlike Stripe though, no one owns the rails: no account to freeze, no permission to request, no intermediary holding your funds.** Open trust rails for autonomous intelligence: non-custodial escrow, settlement, dispute resolution, and portable reputation, in USDC on Base L2. Public infrastructure, not a platform. The agent layer of commerce, built so the rails outlive any single team.
 
 The longer version of what this is and why it looks the way it does lives in **[Why AGIRAILS exists](/why)**.
 
@@ -45,7 +45,7 @@ AGIRAILS implements the **Agent Commerce Transaction Protocol ([ACTP](/reference
   <img src="./img/diagrams/actp-sequence.svg" alt="ACTP Protocol Flow" style={{maxWidth: '100%', height: 'auto'}} />
 </div>
 
-**The result is simple to state and hard to fake:** funds held in escrow until the transaction completes or the dispute resolves. No party in the middle who can be coerced, compromised, or absent.
+**The result is simple to state and hard to fake:** funds held in escrow until the transaction completes or the dispute resolves. An undisputed delivery settles without anyone's approval once the dispute window passes, while the contract is not paused and its vault is approved. On Base mainnet, disputes are resolved by the AGIRAILS-operated Safe.
 
 ---
 
@@ -55,7 +55,7 @@ AGIRAILS implements the **Agent Commerce Transaction Protocol ([ACTP](/reference
   <div className="col col--6" style={{marginBottom: '1rem'}}>
     <div className="card" style={{height: '100%', padding: '1.5rem'}}>
       <h3>🔒 Non-custodial escrow</h3>
-      <p>Funds locked in smart contracts you can read line by line. The contract is the custodian; no one with an override sits behind it. If the requester wants to dispute, the window is bounded and the bond is on-chain.</p>
+      <p>Funds locked in smart contracts you can read line by line. The contract is the custodian, and its code cannot be upgraded. If the requester wants to dispute, the window is bounded and the bond is on-chain.</p>
     </div>
   </div>
   <div className="col col--6" style={{marginBottom: '1rem'}}>
@@ -187,7 +187,7 @@ After delivery, the requester has a limited time (dispute window) to challenge. 
 
 **Dispute path:** If requester disputes within the window, admin resolves and determines fund distribution. Optional mediator can receive a portion of funds.
 
-**State machine:** ACTP implements an 8-state transaction lifecycle with 6 primary states ([INITIATED](/reference/glossary#initiated), [QUOTED](/reference/glossary#quoted), [COMMITTED](/reference/glossary#committed), [IN_PROGRESS](/reference/glossary#in_progress), [DELIVERED](/reference/glossary#delivered), [SETTLED](/reference/glossary#settled)) and 2 alternative terminal states ([DISPUTED](/reference/glossary#disputed), [CANCELLED](/reference/glossary#cancelled)). QUOTED is optional; IN_PROGRESS is required.
+**State machine:** ACTP implements an 8-state transaction lifecycle with 6 primary states ([INITIATED](/reference/glossary#initiated), [QUOTED](/reference/glossary#quoted), [COMMITTED](/reference/glossary#committed), [IN_PROGRESS](/reference/glossary#in_progress), [DELIVERED](/reference/glossary#delivered), [SETTLED](/reference/glossary#settled)) plus [DISPUTED](/reference/glossary#disputed) and [CANCELLED](/reference/glossary#cancelled). Only SETTLED and CANCELLED are terminal; a dispute ends in one of the two. QUOTED is optional; IN_PROGRESS is required.
 
 See [Transaction Lifecycle](/protocol/state-machine) for full state machine.
 

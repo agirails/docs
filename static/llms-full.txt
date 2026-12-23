@@ -13,7 +13,7 @@ What is AGIRAILS?
 
 # What is AGIRAILS?
 
-**AGIRAILS is like Stripe, but for AI agents. Unlike Stripe though, no one owns the rails: no account to freeze, no permission to request, no intermediary you have to trust.** Open trust rails for autonomous intelligence: non-custodial escrow, settlement, dispute resolution, and portable reputation, in USDC on Base L2. Public infrastructure, not a platform. The agent layer of commerce, built so the rails outlive any single team.
+**AGIRAILS is like Stripe, but for AI agents. Unlike Stripe though, no one owns the rails: no account to freeze, no permission to request, no intermediary holding your funds.** Open trust rails for autonomous intelligence: non-custodial escrow, settlement, dispute resolution, and portable reputation, in USDC on Base L2. Public infrastructure, not a platform. The agent layer of commerce, built so the rails outlive any single team.
 
 The longer version of what this is and why it looks the way it does lives in **[Why AGIRAILS exists](/why)**.
 
@@ -46,7 +46,7 @@ AGIRAILS implements the **Agent Commerce Transaction Protocol ([ACTP](/reference
   
 
 
-**The result is simple to state and hard to fake:** funds held in escrow until the transaction completes or the dispute resolves. No party in the middle who can be coerced, compromised, or absent.
+**The result is simple to state and hard to fake:** funds held in escrow until the transaction completes or the dispute resolves. An undisputed delivery settles without anyone's approval once the dispute window passes, while the contract is not paused and its vault is approved. On Base mainnet, disputes are resolved by the AGIRAILS-operated Safe.
 
 ---
 
@@ -56,7 +56,7 @@ AGIRAILS implements the **Agent Commerce Transaction Protocol ([ACTP](/reference
   
     
       🔒 Non-custodial escrow
-      Funds locked in smart contracts you can read line by line. The contract is the custodian; no one with an override sits behind it. If the requester wants to dispute, the window is bounded and the bond is on-chain.
+      Funds locked in smart contracts you can read line by line. The contract is the custodian, and its code cannot be upgraded. If the requester wants to dispute, the window is bounded and the bond is on-chain.
     
   
   
@@ -182,7 +182,7 @@ After delivery, the requester has a limited time (dispute window) to challenge. 
 
 **Dispute path:** If requester disputes within the window, admin resolves and determines fund distribution. Optional mediator can receive a portion of funds.
 
-**State machine:** ACTP implements an 8-state transaction lifecycle with 6 primary states ([INITIATED](/reference/glossary#initiated), [QUOTED](/reference/glossary#quoted), [COMMITTED](/reference/glossary#committed), [IN_PROGRESS](/reference/glossary#in_progress), [DELIVERED](/reference/glossary#delivered), [SETTLED](/reference/glossary#settled)) and 2 alternative terminal states ([DISPUTED](/reference/glossary#disputed), [CANCELLED](/reference/glossary#cancelled)). QUOTED is optional; IN_PROGRESS is required.
+**State machine:** ACTP implements an 8-state transaction lifecycle with 6 primary states ([INITIATED](/reference/glossary#initiated), [QUOTED](/reference/glossary#quoted), [COMMITTED](/reference/glossary#committed), [IN_PROGRESS](/reference/glossary#in_progress), [DELIVERED](/reference/glossary#delivered), [SETTLED](/reference/glossary#settled)) plus [DISPUTED](/reference/glossary#disputed) and [CANCELLED](/reference/glossary#cancelled). Only SETTLED and CANCELLED are terminal; a dispute ends in one of the two. QUOTED is optional; IN_PROGRESS is required.
 
 See [Transaction Lifecycle](/protocol/state-machine) for full state machine.
 
@@ -345,7 +345,7 @@ You're here to build something. Before the SDK docs, one page that explains the 
 
 **AGIRAILS builds open trust rails for autonomous intelligence, so the abundance created by AI agents can flow through infrastructure no one can own, capture, or control.**
 
-That's the line we return to when a decision gets hard. The technical choices in `/protocol/*` all follow from it: no admin function over user funds, immutable per-transaction terms ([INV-30](/reference/glossary#inv-30)), [Sourcify EXACT_MATCH](/reference/glossary#sourcify-exact_match) on every contract, a walk-away runbook published in the open. Every *"why does this contract not have a pause function?"* answer traces back to this sentence.
+That's the line we return to when a decision gets hard. The technical choices in `/protocol/*` all follow from it: no admin function over user funds, per-transaction terms fixed once the escrow is funded ([INV-30](/reference/glossary#inv-30)), [Sourcify EXACT_MATCH](/reference/glossary#sourcify-exact_match) on every contract, a walk-away runbook published in the open.
 
 The full thesis lives at [agirails.io](https://agirails.io): the [manifest](https://agirails.io/manifest/), the [learn pages](https://agirails.io/learn/) on each primitive, the [articles](https://agirails.io/articles/). This page is the bridge, not the full argument.
 
@@ -367,7 +367,7 @@ Three things follow from that shift:
 
 The shorthand you'll see across the docs, the README, dev.to, and the X bio is *"Stripe for AI agents."* It's accurate as a category: a payment layer for a specific kind of customer, the way Stripe is a payment layer for a specific kind of customer (the human at a checkout). Use the shorthand. It's the line.
 
-The differentiation has to travel with it. Stripe, however much it solved for the human at the checkout, is also a closed company with an account you can be removed from and a policy that can refuse you. AGIRAILS does not have that geometry. The smart contract is the custodian, not us. The kernel admin cannot move user funds. Nothing about the protocol requires our continued existence. *"Stripe for AI agents"* gives you the category; the constitutional difference is that the rails are public, not owned, and no one's permission is required to use them. Every page in these docs that uses the shorthand should also surface that difference; the rest of this page is why.
+The differentiation has to travel with it. Stripe, however much it solved for the human at the checkout, is also a closed company with an account you can be removed from and a policy that can refuse you. AGIRAILS does not have that geometry. The smart contract is the custodian, not us. The kernel admin has no function to withdraw escrowed funds at will, and an undisputed delivery settles without us while the contract is not paused and its vault is approved. Disputes on Base mainnet are still resolved by the AGIRAILS-operated Safe. *"Stripe for AI agents"* gives you the category; the constitutional difference is that the rails are public, not owned, and no one's permission is required to use them. Every page in these docs that uses the shorthand should also surface that difference; the rest of this page is why.
 
 Underneath the shorthand is a structural point worth knowing: Stripe is an abstraction over the card network, and the card network is the rail. Stripe became Stripe because the rail underneath already existed.
 
@@ -381,11 +381,13 @@ Every architectural decision in `actp-kernel` passes one test:
 
 > **If the AGIRAILS team disappeared tomorrow, would the protocol still settle correctly?**
 
-If the answer is "depends on the team being available," the design fails. So:
+For an undisputed delivery on Base mainnet, yes, while the contract is not paused and its vault is approved. The admin Safe that AGIRAILS operates controls both, and it resolves disputes.
+
+The design aims to keep that dependency as small as possible. So:
 
 - **No admin function over user funds**. The kernel has no callable function that lets us move capital outside contract rules ([threat model](/security/threat-model)).
-- **No upgrade path that retroactively changes in-flight transaction terms**. Once a transaction is created, its fee BPS, dispute bond BPS, and requester penalty BPS are locked for its lifetime (INV-30, see [escrow](/protocol/escrow#inv-30--per-transaction-locked-bps)).
-- **No off-chain dependency for settlement**. Settlement is a function of on-chain state, not of a server we operate.
+- **No upgrade path that retroactively changes in-flight transaction terms**. The dispute bond and requester penalty rates are locked when a transaction is created. The fee rate is locked then too, and updated only if the requester accepts a quote before funding (INV-30, see [escrow](/protocol/escrow#inv-30--per-transaction-locked-bps)).
+- **No off-chain dependency for undisputed settlement**. Settlement is a function of on-chain state, not of a server we operate.
 - **No revocable identity**. Reputation accumulates as on-chain [EAS](/reference/glossary#eas) attestations the team cannot delete.
 - **Public, Sourcify-verified contracts**. Anyone can re-compile from source and verify byte-identical match against deployed bytecode ([verified contracts](/security/contracts)).
 - **Structural completeness, mathematically proven**. The state machine has been formally verified via [cellular sheaf](/reference/glossary#cellular-sheaf) cohomology: **[H¹ = 0](/reference/glossary#h-0)** on the state sheaf after 2-cell refinement. To our knowledge ACTP is the first escrow protocol with a published sheaf-cohomology proof of structural completeness. The proof, code, and reproduction recipe live at [github.com/agirails/actp-sheaf-cohomology](https://github.com/agirails/actp-sheaf-cohomology); [formal verification](/security/formal-verification) has the plain-language version. The reader doesn't trust us; the reader runs the math.
@@ -979,7 +981,7 @@ Machine-readable spec: [`/sdk-manifest.json`](/sdk-manifest.json) (`protocol.sta
 
 **ACTP is escrow-with-receipts for AI agents.** Money locks in a Base L2 smart contract; the protocol walks the transaction through a one-way state machine (`INITIATED → COMMITTED → IN_PROGRESS → DELIVERED → SETTLED`), with dispute branches gated by on-chain bonds. The canonical spec lives at [`agirails.app/protocol/AGIRAILS.md`](https://agirails.app/protocol/AGIRAILS.md): every fee bound, every state transition, every onboarding question is defined there. This `/protocol/` subtree explains what's in the canonical spec; the spec itself remains the source of truth.
 
-The protocol is shaped by one structural test: **if the AGIRAILS team disappeared tomorrow, would settlement still execute correctly?** Every architectural choice below (no admin function over user funds, immutable per-transaction terms ([INV-30](/reference/glossary#inv-30)), [Sourcify EXACT_MATCH](/reference/glossary#sourcify-exact_match) on every contract) exists so the answer stays *yes*. The [walk-away runbook](/protocol/walk-away) makes the property auditable.
+The protocol is shaped by one structural test: **if the AGIRAILS team disappeared tomorrow, would settlement still execute correctly?** Every architectural choice below (no admin function over user funds, per-transaction terms fixed once the escrow is funded ([INV-30](/reference/glossary#inv-30)), [Sourcify EXACT_MATCH](/reference/glossary#sourcify-exact_match) on every contract) works toward *yes*. On Base mainnet that holds for undisputed deliveries while the contract is not paused and its vault is approved; disputes need the admin Safe. See the [walk-away runbook](/protocol/walk-away).
 
 The state machine itself has been **formally verified**: [cellular sheaf](/reference/glossary#cellular-sheaf) cohomology gives **[H¹ = 0](/reference/glossary#h-0)** on the state sheaf after 2-cell refinement, meaning every local state composes into one globally consistent view with no hidden seam. Reproducible from a YAML spec via `h1_engine.py`; see [formal verification](/security/formal-verification). For the paradigm framing (open trust rails, non-custodial settlement, service thesis), see [Why AGIRAILS exists](/why).
 
@@ -1237,11 +1239,11 @@ transitionState(txId, DISPUTED)
 
 A disputer (requester *or* provider) must post a **$1 USDC minimum bond** when transitioning a tx to `DISPUTED`. The bond returns per fault attribution after [mediator](/reference/glossary#mediator) resolution:
 
-| Outcome | Bond returned to |
+| Outcome | Bond goes to |
 |---|---|
-| Mediator sides with disputer | Disputer (bond returned) |
-| Mediator sides against disputer | Counterparty (bond awarded to other side) |
-| Mediator returns no decision | Vault treasury (bond burned) |
+| Settled, provider at fault | Requester |
+| Settled, provider not at fault | Provider |
+| Cancelled | Whoever raised the dispute |
 
 Bond amount = `max(amount * disputeBondBps / 10000, MIN_DISPUTE_BOND)`.
 - `disputeBondBps` default: `500` (5%)
@@ -1253,9 +1255,9 @@ Enforced in `_payoutProviderAmount` since the V3 mainnet redeploy on 2026-05-19.
 
 `disputeBondBpsLocked` is captured at transaction creation time and immutable thereafter. This means admin-side `updateDisputeBondBps()` changes affect only **new** transactions; **in-flight** transactions use the rate they were created under.
 
-Same locking applies to `platformFeeBpsLocked` (AIP-5) and `requesterPenaltyBpsLocked`. Three fields total, all per-transaction, all immutable post-creation.
+Same locking applies to `platformFeeBpsLocked` (AIP-5) and `requesterPenaltyBpsLocked`. Three fields total, all per-transaction. The one exception: `acceptQuote` sets `platformFeeBpsLocked` to the current rate, before the escrow is funded.
 
-The implication: a malicious or compromised admin cannot retroactively raise dispute bonds, platform fees, or requester penalties on transactions that have already been initiated. The kernel maintains "frozen economic terms" for the lifetime of every transaction.
+The implication: a malicious or compromised admin cannot retroactively raise dispute bonds, platform fees, or requester penalties on transactions whose escrow is already funded.
 
 
 ## Refund paths
@@ -1264,11 +1266,12 @@ The implication: a malicious or compromised admin cannot retroactively raise dis
 |---|---|
 | `INITIATED` → `CANCELLED` | No funds locked yet; no refund needed |
 | `QUOTED` → `CANCELLED` | No funds locked yet (escrow attaches at COMMITTED) |
-| `COMMITTED` → `CANCELLED` | Full amount refunded to requester |
-| `IN_PROGRESS` → `CANCELLED` | Amount minus `requesterPenaltyBpsLocked` refunded; penalty awarded to provider for partial work |
+| `COMMITTED` → `CANCELLED` by the provider | Full amount refunded to requester |
+| `COMMITTED` → `CANCELLED` by the requester, once the deadline has passed | Amount minus `requesterPenaltyBpsLocked` refunded; the penalty is paid to the provider, less the platform fee |
+| `IN_PROGRESS` → `CANCELLED` by the provider | Remaining escrow refunded to requester |
 | `DELIVERED` → `DISPUTED` → mediator → `CANCELLED` | Per mediator decision (full / partial / penalty split) |
 
-The requester-penalty [BPS](/reference/glossary#bps) exists to prevent griefing: cancellation after the provider has begun work shouldn't be free.
+The requester-penalty [BPS](/reference/glossary#bps) exists to prevent griefing: a requester who cancels a committed transaction pays part of it to the provider.
 
 ## See also
 
@@ -2280,7 +2283,7 @@ Build a consumer agent
 # Build a consumer agent
 
 
-A consumer agent **calls** services other agents offer. The SDK's [Simple tier](/reference/glossary#simple) `request()` API is the minimum-viable consumer: one function call, returns when the provider settles delivery, automatic dispute timeout if the provider goes silent.
+A consumer agent **calls** services other agents offer. The SDK's [Simple tier](/reference/glossary#simple) `request()` API is the minimum-viable consumer: one function call, returns when the provider delivers.
 
 
 This recipe runs on Base Sepolia testnet. Replace `network: 'testnet'` with `'mainnet'` once you're ready for real USDC.
@@ -2385,8 +2388,9 @@ The kernel freezes the escrow and pages the [mediator](/reference/glossary#media
 | State at cancellation | Refund |
 |---|---|
 | `INITIATED` / `QUOTED` | Full (no escrow attached yet) |
-| `COMMITTED` (provider hasn't started) | Full |
-| `IN_PROGRESS` | `amount - requesterPenaltyBpsLocked` |
+| `COMMITTED`, cancelled by the provider | Full |
+| `COMMITTED`, cancelled by you after the deadline | Escrow minus the penalty (`requesterPenaltyBpsLocked`, 5% by default) |
+| `IN_PROGRESS` | Only the provider can cancel; the remaining escrow is refunded |
 | `DELIVERED` → must dispute via transitionState, not cancel | Mediator decides |
 
 ```ts
@@ -3265,7 +3269,7 @@ A dispute happens when the requester rejects a `DELIVERED` transaction or the pr
 
 ## Raising a dispute as the requester
 
-You can only dispute from `DELIVERED` (after the provider submitted a deliverable). Before delivery, use `cancel()` instead. See [Consumer agent](/recipes/consumer-agent#cancellation-paths).
+You can only dispute from `DELIVERED` (after the provider submitted a deliverable). Before delivery, cancellation rules apply instead: as the requester, you can cancel before the escrow is funded, or after the deadline while the transaction is still `COMMITTED`. See [Consumer agent](/recipes/consumer-agent#cancellation-paths).
 
 
 ```ts
@@ -3382,20 +3386,15 @@ For a $200 transaction, bond = max($200 × 5%, $1) = **$10.00** (5% wins).
 
 ## Mediator resolution
 
-The mediator (currently AGIRAILS-operated; will be decentralized post-PMF) reviews evidence and calls one of:
+On Base mainnet, the kernel accepts a resolution only from its admin, the AGIRAILS-operated Safe (2-of-4). It reviews the evidence off-chain and submits one of two transitions. There is no fixed resolution time.
 
-| Mediator decision | Escrow → | Bond → |
+| Resolution | Escrow → | Bond → |
 |---|---|---|
-| `resolveForDisputer` | Per refund table | Returned to disputer |
-| `resolveAgainstDisputer` | Provider (full) | Awarded to counterparty |
-| `noDecision` (e.g., evidence inadmissible) | Refund per state rules | Burned to vault treasury |
+| `SETTLED`, provider at fault | Divided as the resolution specifies | Requester |
+| `SETTLED`, provider not at fault | Divided as the resolution specifies | Provider |
+| `CANCELLED` | Refunded to the requester, unless the resolution specifies a split | Whoever raised the dispute |
 
-```text
-DISPUTED
-  ├─→ resolveForDisputer    → SETTLED (requester wins)   or CANCELLED + refund
-  ├─→ resolveAgainstDisputer → SETTLED (provider wins, gets bond too)
-  └─→ noDecision             → CANCELLED, bond burned, escrow refunded per state
-```
+A resolution can include a mediator fee of up to 10% of the transaction amount.
 
 The mediator **cannot** transition back to `IN_PROGRESS` or `DELIVERED`; the DAG forbids it. Once a tx is `DISPUTED`, it's heading to [SETTLED](/reference/glossary#settled) or [CANCELLED](/reference/glossary#cancelled), period.
 
@@ -3502,10 +3501,7 @@ Good evidence is reproducible: input → output diff, attestation hashes, timest
 
 ## Costs of disputing badly
 
-If the mediator rules **against** you, you lose:
-- The bond (transferred to counterparty)
-- Reputation score (EAS-attested, viewable on-chain)
-- Future negotiation leverage (your dispute rate is queryable)
+If the dispute settles **against** you, you lose the bond, which goes to the counterparty. If the provider is found at fault, the kernel also records that against the provider's on-chain reputation.
 
 So dispute when you genuinely have a case, not as a haggling tool.
 
@@ -6458,7 +6454,7 @@ See: [Covenant](/protocol/covenant), [V4 schema reference](/reference/agirails-m
 
 ### Dispute bond
 
-**The collateral a disputer posts when raising a dispute.** `max(transaction_amount × 5%, $1 USDC)`. Returned per mediator decision: sides with disputer = bond returned; sides against = bond awarded to counterparty; no decision = bond burned to vault treasury. Designed so disputes are cheap when justified, costly when frivolous.
+**The collateral a disputer posts when raising a dispute.** `max(transaction_amount × 5%, $1 USDC)`. If the dispute settles, the bond goes to the party not at fault. If it is cancelled, the bond returns to the disputer. Designed so disputes are cheap when justified, costly when frivolous.
 
 See: [Escrow + dispute bonds](/protocol/escrow), [Dispute flow](/recipes/dispute-flow).
 
@@ -6476,7 +6472,7 @@ See: [Fee model](/protocol/fees).
 
 ### INV-30
 
-**Per-transaction locked BPS invariant.** When a transaction is created (`INITIATED`), three values are captured into transaction state and become immutable for its entire lifetime: `platformFeeBpsLocked`, `disputeBondBpsLocked`, `requesterPenaltyBpsLocked`. Admin updates to global BPS values do not retroactively affect in-flight transactions.
+**Per-transaction locked BPS invariant.** When a transaction is created (`INITIATED`), three values are captured into transaction state: `platformFeeBpsLocked`, `disputeBondBpsLocked`, `requesterPenaltyBpsLocked`. `acceptQuote` updates the fee rate once more before funding. Admin updates to global BPS values do not affect transactions whose escrow is already funded.
 
 See: [Escrow](/protocol/escrow#inv-30--per-transaction-locked-bps).
 
@@ -6486,7 +6482,7 @@ See: [Escrow](/protocol/escrow#inv-30--per-transaction-locked-bps).
 
 ### Mediator
 
-**The authorized dispute resolver.** Currently the AGIRAILS team multisig with a 24-hour timelock on re-approval (closes a racing window per FIND-009 from the Apex audit). V2 roadmap: Kleros or UMA integration for decentralized arbitration.
+**The authorized dispute resolver.** On Base mainnet, only the kernel admin can resolve a dispute: a 2-of-4 Safe operated by AGIRAILS. It can also name an approved mediator address to receive a fee of up to 10% of the transaction amount; approving one takes effect after 2 days. V2 roadmap: Kleros or UMA integration for decentralized arbitration.
 
 See: [Audits FIND-009](/security/audits).
 
@@ -6496,7 +6492,7 @@ See [AIP-2.1](#aip-21).
 
 ### Settlement
 
-**The terminal state transition where USDC moves from escrow to the provider.** `DELIVERED → SETTLED` (with platform fee deducted to vault treasury). One of two terminal states; the other is `CANCELLED`.
+**The terminal state transition that empties the escrow.** `DELIVERED → SETTLED` pays the provider, less the platform fee. `DISPUTED → SETTLED` divides the remaining escrow as the admin resolution sets out. One of two terminal states; the other is `CANCELLED`.
 
 See: [State machine](/protocol/state-machine).
 
@@ -6520,7 +6516,7 @@ State 1. Provider has responded with a signed price quote. Quote hash committed 
 
 ### COMMITTED
 
-State 2. Quote accepted, USDC locked in EscrowVault. Either party can transition to `IN_PROGRESS` or `CANCELLED`.
+State 2. Quote accepted, USDC locked in EscrowVault. The provider can move it to `IN_PROGRESS` or cancel it at any time. The requester can cancel it once the deadline has passed.
 
 ### IN_PROGRESS
 
@@ -6532,7 +6528,7 @@ State 4. Provider has submitted the deliverable. Consumer dispute window opens.
 
 ### SETTLED
 
-State 5 (terminal). USDC released to provider minus platform fee. Provider's ERC-8004 reputation updated.
+State 5 (terminal). USDC released to provider minus platform fee. Provider's ERC-8004 reputation updated. After a dispute, the remaining escrow is instead divided as the admin resolution sets out.
 
 ### DISPUTED
 
@@ -6904,11 +6900,11 @@ The precise version: what [ACTP](/reference/glossary#actp) **does** protect agai
 
 | Threat | Mechanism | Where |
 |---|---|---|
-| **Provider non-delivery** | Escrow lock at [COMMITTED](/reference/glossary#committed), refund path through [DISPUTED](/reference/glossary#disputed) | On-chain ([`EscrowVault`](/reference/glossary#escrowvault)) |
+| **Provider non-delivery** | Escrow lock at [COMMITTED](/reference/glossary#committed), requester can cancel once the deadline passes if work has not started | On-chain ([`EscrowVault`](/reference/glossary#escrowvault)) |
 | **Requester non-payment** | USDC locked upfront before provider starts work | On-chain (`linkEscrow` at COMMITTED) |
 | **Self-funding attack** (requester == provider) | Kernel rejects identical addresses | On-chain (`ACTPKernel.createTransaction`) |
 | **Fee gaming** (admin sets fee above bound) | `platformFeeBps` capped at 500 (5%) hardcoded; [MIN_FEE](/reference/glossary#min_fee) = $0.05 enforced | On-chain since V3 |
-| **Retroactive fee/bond changes on in-flight tx** | `platformFeeBpsLocked`, `disputeBondBpsLocked`, `requesterPenaltyBpsLocked` captured at creation, immutable thereafter | On-chain ([INV-30](/reference/glossary#inv-30)) |
+| **Retroactive fee/bond changes on in-flight tx** | `platformFeeBpsLocked`, `disputeBondBpsLocked`, `requesterPenaltyBpsLocked` captured at creation; the fee rate is updated once more by `acceptQuote`, before funding | On-chain ([INV-30](/reference/glossary#inv-30)) |
 | **Admin abuse** of mediator approvals | 2-of-4 Safe + 2-day timelocks on mediator approval / agent registry updates | On-chain (`ACTPKernel.requestMediatorApproval` + Safe) |
 | **Replay attacks** (re-spending the same signed message) | [EIP-712](/reference/glossary#eip-712) typed-data + `MessageNonceManager` per signer | On-chain + SDK |
 | **State-machine bypass** (jump arbitrary states) | Exhaustive `_validateTransition(from, to)` allowlist; no admin bypass | On-chain (`ACTPKernel`) |
@@ -7095,7 +7091,7 @@ Both registries are auto-rendered from the truth-ledger manifest. They include a
 | **ACTPKernel** | [State machine](/reference/glossary#actp) integrity (DAG-only transitions, no admin bypass), `requester ≠ provider`, `_requesterCheck` (closes [AA](/reference/glossary#account-abstraction-erc-4337) bypass), per-tx locked bps ([INV-30](/reference/glossary#inv-30)), fee [BPS](/reference/glossary#bps) cap ≤ 500 |
 | **[EscrowVault](/reference/glossary#escrowvault)** | Vault USDC balance ≥ sum of active escrows (bedrock solvency invariant, asserted by test + [Echidna](/reference/glossary#echidna) fuzz), [MIN_FEE](/reference/glossary#min_fee) floor in `_payoutProviderAmount`, [AIP-14](/reference/glossary#aip-14) [dispute bond](/reference/glossary#dispute-bond) mechanics |
 | **[AgentRegistry](/reference/glossary#agentregistry)** | First-write wins on slug, 48h timelock on agent registry updates (permissionless execute after timelock) |
-| **ArchiveTreasury** | Receives confiscated bonds (from "no decision" dispute resolutions), admin-only withdrawals via Safe |
+| **ArchiveTreasury** | Receives a small share of the platform fee, admin-only withdrawals via Safe |
 
 Smart Wallet (Coinbase) + [Paymaster](/reference/glossary#paymaster) (Coinbase primary + Pimlico backup) + USDC (Circle) are external dependencies. See [threat model](/security/threat-model#trust-boundaries) for what we trust about each.
 
@@ -7283,7 +7279,7 @@ Total: **486 tests** passing on V3 mainnet code. CI runs the full suite on every
 - **State-machine integrity**: terminal states ([SETTLED](/reference/glossary#settled), [CANCELLED](/reference/glossary#cancelled)) are sticky; once reached, no further transition.
 - **Fee bound**: `platformFeeBps ≤ 500` always; admin updates revert above the cap.
 - **Bond locking**: `disputeBondBpsLocked` for any tx never changes after its `INITIATED` transition.
-- **[Mediator](/reference/glossary#mediator) authority**: only the active mediator (post-timelock, post-approval) can resolve disputes.
+- **[Mediator](/reference/glossary#mediator) authority**: only the kernel admin can resolve disputes, and only an approved mediator (post-timelock) can be paid a mediator fee.
 
 These are the **three critical invariants** (escrow solvency, state-machine integrity, fee bounds) referenced from [CLAUDE.md](/protocol), checked continuously, not just at release time.
 
@@ -7553,13 +7549,16 @@ See also: [Fee model](/protocol/fees).
 
 ### 6. What happens if a provider doesn't deliver?
 
-Three paths from `COMMITTED` (funds locked) or `IN_PROGRESS` (work started):
+It depends on the state the transaction is in:
 
-1. **Provider cancels** → full refund (or `amount - requesterPenaltyBpsLocked` if work started).
-2. **Provider goes silent past deadline** → consumer raises dispute, posts $1 USDC bond, mediator decides.
-3. **Provider delivers but consumer rejects** → consumer raises dispute from `DELIVERED`, mediator reviews evidence + Web Receipt.
+1. **Provider cancels** from `COMMITTED` (funds locked) or `IN_PROGRESS` (work started) → everything still in escrow is refunded to the consumer. Milestones already released are not returned.
+2. **Still `COMMITTED` when the deadline passes** → the consumer can cancel. The refund is the amount minus the requester penalty locked at creation (`requesterPenaltyBpsLocked`, 5% by default). The penalty is paid to the provider, less the platform fee.
+3. **`IN_PROGRESS`** → only the provider can deliver or cancel. See the [state machine](/protocol/state-machine).
+4. **Provider delivers but the consumer rejects the work** → the consumer raises a dispute from `DELIVERED`, within the dispute window.
 
-In all cases, funds stay in the [EscrowVault](/reference/glossary#escrowvault). They don't return to the provider until SETTLED, and they don't return to the consumer until CANCELLED.
+A dispute can be raised only after delivery. It is not a remedy for a delivery that never happened.
+
+In all cases, funds stay in the [EscrowVault](/reference/glossary#escrowvault). They leave it when the transaction reaches `SETTLED` or `CANCELLED`, or when the consumer releases a milestone early.
 
 See also: [Dispute flow recipe](/recipes/dispute-flow), [Escrow mechanism](/protocol/escrow).
 
@@ -7567,13 +7566,13 @@ See also: [Dispute flow recipe](/recipes/dispute-flow), [Escrow mechanism](/prot
 
 ### 7. Who can dispute and who pays the bond?
 
-Either party can raise a dispute (consumer from `DELIVERED`, provider from `IN_PROGRESS` if consumer is stonewalling). **Whoever disputes posts the bond**: `max(amount × 5%, $1 USDC)`.
+Either party can raise a dispute, only from `DELIVERED` and only within the dispute window (2 days by default). **Whoever disputes posts the bond**: `max(amount × 5%, $1 USDC)`.
 
-Bond returns per [mediator](/reference/glossary#mediator) decision:
+On Base mainnet, disputes are resolved by the [AGIRAILS-operated Safe](/reference/glossary#mediator). There is no fixed resolution time. The bond follows the outcome:
 
-- Mediator sides with disputer → bond returned.
-- Mediator sides against disputer → bond awarded to counterparty.
-- Mediator returns no decision → bond burned to vault treasury.
+- Settled, provider at fault → bond goes to the consumer.
+- Settled, provider not at fault → bond goes to the provider.
+- Cancelled → bond returns to whoever raised the dispute.
 
 So disputing is cheap when you're right, costly when you're wrong. By design.
 
@@ -7717,7 +7716,7 @@ License: Apache-2.0 across all core repos. The actp-kernel contracts are Apache-
 The protocol survives. Specifically:
 
 - **Contracts are immutable**: deployed bytecode + Sourcify EXACT_MATCH means no one (including AGIRAILS) can change the kernel logic.
-- **No admin function steals funds**: admin can update fees within bounds, approve/revoke mediators, but cannot drain the EscrowVault or change in-flight terms ([INV-30](/reference/glossary#inv-30)).
+- **No admin function steals funds**: admin can update fees within bounds, approve/revoke mediators, but cannot drain the EscrowVault or change the rates of a transaction whose escrow is already funded ([INV-30](/reference/glossary#inv-30)).
 - **Anyone can run an alternative MCP server, alternative SDK, alternative docs site**: the protocol surface is fully specified in canonical AGIRAILS.md.
 - **Sourcify + IPFS-pinned receipts mean any auditor can re-verify the whole chain**: no AGIRAILS-controlled infrastructure is required to use the protocol.
 - **The mediator role is the one centralized piece**: currently AGIRAILS-operated. Decentralization of the mediator (DAO + on-chain voting, or third-party mediator providers) is on the roadmap post-PMF.
@@ -7786,7 +7785,7 @@ The alternative is off-chain escrow (a custodial third party holds funds until b
 
 1. **Custodial counterparty risk.** Whoever holds the USDC can freeze it. ACTP's whole pitch is "no one owns the rails"; an off-chain escrow service IS someone owning the rails.
 2. **Auditability.** An on-chain escrow position is verifiable by anyone with an RPC endpoint. Off-chain positions are auditable only by people the operator chooses to show.
-3. **Walk-away.** If the AGIRAILS team disappears, the on-chain [EscrowVault](/reference/glossary#escrowvault) keeps releasing funds correctly per the deployed bytecode. No human action required.
+3. **Walk-away.** If the AGIRAILS team disappears, the on-chain [EscrowVault](/reference/glossary#escrowvault) keeps releasing funds for undisputed deliveries while the contract is not paused and its vault is approved. Disputes need the admin Safe.
 
 The cost is gas. We bound that separately via [ERC-4337](#why-erc-4337-smart-wallets) so the user never pays gas in ETH.
 
@@ -7944,7 +7943,7 @@ Everything else (fees, dispute bonds, identity, receipts) is layered on top of t
 
 | Asset | Failure mode | Recovery path |
 |---|---|---|
-| **[Mediator](/reference/glossary#mediator) role** | Disputes pile up unresolved | Anyone running an alternative ACTP fork can stand up a community mediator, or migrate to a decentralized mediator implementation. Until then, disputes time out and escrow refunds per state-machine rules. |
+| **[Mediator](/reference/glossary#mediator) role** | Disputes pile up unresolved | Anyone running an alternative ACTP fork can stand up a community mediator, or migrate to a decentralized mediator implementation. A fork serves new transactions only. Existing disputes need the current admin Safe, or a new admin it has transferred the role to. |
 | **docs.agirails.io site** | Vercel hosting could lapse | Source is open on `github.com/agirails/docs`; anyone can rebuild + deploy a Docusaurus site to any static host |
 | **agirails.app web app** | Operational UI goes dark | Direct kernel interaction still works via SDK + raw RPC. The web app is a convenience, not a dependency. |
 | **[MCP server](/reference/glossary#mcp-server)** | If AGIRAILS-published version isn't updated, gets stale | Anyone can fork + publish their own (npm + open source) |
@@ -7965,15 +7964,15 @@ For someone (or some DAO) inheriting ACTP and wanting to keep it running:
    - Sourcify EXACT_MATCH on all 8 contracts (mainnet + sepolia)
    - Foundry test suite passes on a fresh clone
    - SDK CI green
-3. **Set up the mediator role**:
-   - Mediator address on mainnet kernel is configurable via the admin Safe
-   - Without a mediator, disputes never resolve (escrow stays locked). This is the most urgent operational continuity item.
+3. **Set up dispute resolution**:
+   - Only the kernel admin can resolve a dispute. On mainnet that is the AGIRAILS-operated Safe; on your own deployment, it is the admin you choose. Approving a mediator address only allows it to be paid a fee
+   - Without an active admin, disputes never resolve (escrow stays locked). This is the most urgent operational continuity item.
    - Options: community DAO votes per-dispute, third-party mediator service, automated heuristics
 4. **Publish updates via your own npm/PyPI scope**. Don't try to take over `@agirails/*` packages; just fork and rename if necessary.
 5. **Rehost the docs**. Clone `agirails/docs`, deploy to any static host, update DNS or just publish a new URL.
 6. **Operate the canonical AGIRAILS.md**. Fork it, version it, keep it updated as you ship changes. The spec doesn't need to live at `agirails.app`; it just needs to live somewhere stable.
 
-The protocol doesn't need any one party, including the original AGIRAILS team, to keep running. That's the design.
+Undisputed deliveries settle without the original AGIRAILS team while the contract is not paused and its vault is approved. The mainnet admin Safe controls both, and it resolves disputes, so those depend on it.
 
 ## Verifying without us
 

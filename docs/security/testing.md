@@ -45,7 +45,7 @@ Total: **486 tests** passing on V3 mainnet code. CI runs the full suite on every
 - **State-machine integrity**: terminal states ([SETTLED](/reference/glossary#settled), [CANCELLED](/reference/glossary#cancelled)) are sticky; once reached, no further transition.
 - **Fee bound**: `platformFeeBps ≤ 500` always; admin updates revert above the cap.
 - **Bond locking**: `disputeBondBpsLocked` for any tx never changes after its `INITIATED` transition.
-- **[Mediator](/reference/glossary#mediator) authority**: only the active mediator (post-timelock, post-approval) can resolve disputes.
+- **[Mediator](/reference/glossary#mediator) authority**: only the kernel admin can resolve disputes, and only an approved mediator (post-timelock) can be paid a mediator fee.
 
 These are the **three critical invariants** (escrow solvency, state-machine integrity, fee bounds) referenced from [CLAUDE.md](/protocol), checked continuously, not just at release time.
 

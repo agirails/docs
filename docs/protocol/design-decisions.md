@@ -22,7 +22,7 @@ The alternative is off-chain escrow (a custodial third party holds funds until b
 
 1. **Custodial counterparty risk.** Whoever holds the USDC can freeze it. ACTP's whole pitch is "no one owns the rails"; an off-chain escrow service IS someone owning the rails.
 2. **Auditability.** An on-chain escrow position is verifiable by anyone with an RPC endpoint. Off-chain positions are auditable only by people the operator chooses to show.
-3. **Walk-away.** If the AGIRAILS team disappears, the on-chain [EscrowVault](/reference/glossary#escrowvault) keeps releasing funds correctly per the deployed bytecode. No human action required.
+3. **Walk-away.** If the AGIRAILS team disappears, the on-chain [EscrowVault](/reference/glossary#escrowvault) keeps releasing funds for undisputed deliveries while the contract is not paused and its vault is approved. Disputes need the admin Safe.
 
 The cost is gas. We bound that separately via [ERC-4337](#why-erc-4337-smart-wallets) so the user never pays gas in ETH.
 

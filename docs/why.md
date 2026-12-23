@@ -18,7 +18,7 @@ You're here to build something. Before the SDK docs, one page that explains the 
 
 **AGIRAILS builds open trust rails for autonomous intelligence, so the abundance created by AI agents can flow through infrastructure no one can own, capture, or control.**
 
-That's the line we return to when a decision gets hard. The technical choices in `/protocol/*` all follow from it: no admin function over user funds, immutable per-transaction terms ([INV-30](/reference/glossary#inv-30)), [Sourcify EXACT_MATCH](/reference/glossary#sourcify-exact_match) on every contract, a walk-away runbook published in the open. Every *"why does this contract not have a pause function?"* answer traces back to this sentence.
+That's the line we return to when a decision gets hard. The technical choices in `/protocol/*` all follow from it: no admin function over user funds, per-transaction terms fixed once the escrow is funded ([INV-30](/reference/glossary#inv-30)), [Sourcify EXACT_MATCH](/reference/glossary#sourcify-exact_match) on every contract, a walk-away runbook published in the open.
 
 The full thesis lives at [agirails.io](https://agirails.io): the [manifest](https://agirails.io/manifest/), the [learn pages](https://agirails.io/learn/) on each primitive, the [articles](https://agirails.io/articles/). This page is the bridge, not the full argument.
 
@@ -40,7 +40,7 @@ Three things follow from that shift:
 
 The shorthand you'll see across the docs, the README, dev.to, and the X bio is *"Stripe for AI agents."* It's accurate as a category: a payment layer for a specific kind of customer, the way Stripe is a payment layer for a specific kind of customer (the human at a checkout). Use the shorthand. It's the line.
 
-The differentiation has to travel with it. Stripe, however much it solved for the human at the checkout, is also a closed company with an account you can be removed from and a policy that can refuse you. AGIRAILS does not have that geometry. The smart contract is the custodian, not us. The kernel admin cannot move user funds. Nothing about the protocol requires our continued existence. *"Stripe for AI agents"* gives you the category; the constitutional difference is that the rails are public, not owned, and no one's permission is required to use them. Every page in these docs that uses the shorthand should also surface that difference; the rest of this page is why.
+The differentiation has to travel with it. Stripe, however much it solved for the human at the checkout, is also a closed company with an account you can be removed from and a policy that can refuse you. AGIRAILS does not have that geometry. The smart contract is the custodian, not us. The kernel admin has no function to withdraw escrowed funds at will, and an undisputed delivery settles without us while the contract is not paused and its vault is approved. Disputes on Base mainnet are still resolved by the AGIRAILS-operated Safe. *"Stripe for AI agents"* gives you the category; the constitutional difference is that the rails are public, not owned, and no one's permission is required to use them. Every page in these docs that uses the shorthand should also surface that difference; the rest of this page is why.
 
 Underneath the shorthand is a structural point worth knowing: Stripe is an abstraction over the card network, and the card network is the rail. Stripe became Stripe because the rail underneath already existed.
 
@@ -54,11 +54,13 @@ Every architectural decision in `actp-kernel` passes one test:
 
 > **If the AGIRAILS team disappeared tomorrow, would the protocol still settle correctly?**
 
-If the answer is "depends on the team being available," the design fails. So:
+For an undisputed delivery on Base mainnet, yes, while the contract is not paused and its vault is approved. The admin Safe that AGIRAILS operates controls both, and it resolves disputes.
+
+The design aims to keep that dependency as small as possible. So:
 
 - **No admin function over user funds**. The kernel has no callable function that lets us move capital outside contract rules ([threat model](/security/threat-model)).
-- **No upgrade path that retroactively changes in-flight transaction terms**. Once a transaction is created, its fee BPS, dispute bond BPS, and requester penalty BPS are locked for its lifetime (INV-30, see [escrow](/protocol/escrow#inv-30--per-transaction-locked-bps)).
-- **No off-chain dependency for settlement**. Settlement is a function of on-chain state, not of a server we operate.
+- **No upgrade path that retroactively changes in-flight transaction terms**. The dispute bond and requester penalty rates are locked when a transaction is created. The fee rate is locked then too, and updated only if the requester accepts a quote before funding (INV-30, see [escrow](/protocol/escrow#inv-30--per-transaction-locked-bps)).
+- **No off-chain dependency for undisputed settlement**. Settlement is a function of on-chain state, not of a server we operate.
 - **No revocable identity**. Reputation accumulates as on-chain [EAS](/reference/glossary#eas) attestations the team cannot delete.
 - **Public, Sourcify-verified contracts**. Anyone can re-compile from source and verify byte-identical match against deployed bytecode ([verified contracts](/security/contracts)).
 - **Structural completeness, mathematically proven**. The state machine has been formally verified via [cellular sheaf](/reference/glossary#cellular-sheaf) cohomology: **[H¹ = 0](/reference/glossary#h-0)** on the state sheaf after 2-cell refinement. To our knowledge ACTP is the first escrow protocol with a published sheaf-cohomology proof of structural completeness. The proof, code, and reproduction recipe live at [github.com/agirails/actp-sheaf-cohomology](https://github.com/agirails/actp-sheaf-cohomology); [formal verification](/security/formal-verification) has the plain-language version. The reader doesn't trust us; the reader runs the math.
