@@ -12,7 +12,7 @@ One command now takes a fresh machine to a real, settled, on-chain transaction w
 ## Try it
 
 ```bash
-npx @agirails/sdk@latest init --mode testnet --intent pay --test
+npx -p @agirails/sdk@latest actp init --mode testnet --intent pay --test
 ```
 
 Roughly 90 seconds end-to-end on a cold install (≈30 of that is the on-chain lifecycle; the rest is the SDK install). You watch `INITIATED → COMMITTED → IN_PROGRESS → DELIVERED → SETTLED` scroll by, then a receipt card prints with a public URL.

@@ -93,7 +93,7 @@ This suite gates publication. Releases fail-closed if Sepolia integration breaks
 After packaging (`pip install`, `npm install`), the wheel-installed entry points are smoke-tested:
 
 - `import agirails; from agirails import Agent`: covers re-exports
-- `npx actp --help`: covers CLI binary registration
+- `npx -p @agirails/sdk actp --help`: covers CLI binary registration
 - `from agirails import create_app`: caught the missing-surface gap during the 3.0 release cycle
 
 This is cheap (~5s per package) and catches a class of bugs unit tests miss entirely.

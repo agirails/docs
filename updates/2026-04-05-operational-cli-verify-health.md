@@ -13,7 +13,7 @@ Two new CLI commands for operating an agent in production: `actp verify` for tru
 
 ```bash
 # Verify a remote agent
-$ curl -s agirails.app/a/code-reviewer/agent.md | npx actp verify
+$ curl -s agirails.app/a/code-reviewer/agent.md | npx -p @agirails/sdk actp verify
 ✓ V4 schema valid
 ✓ Computed config hash: 0xabc...
 ✓ On-chain hash matches (AgentRegistry.configHash)

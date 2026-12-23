@@ -384,7 +384,7 @@ See: [Verified contracts](/security/contracts).
 
 ### actp CLI
 
-**The command-line tool shipped with both SDKs.** TypeScript distribution via `npx actp`; Python via `actp` after `pip install agirails`. Subcommands: `init`, `pay`, `provide`, `test`, `publish`, `keystore:*`, `deploy:check`, plus more. All commands support `--json` for scripting.
+**The command-line tool shipped with both SDKs.** TypeScript distribution via `npx -p @agirails/sdk actp`; Python via `actp` after `pip install agirails`. Subcommands: `init`, `pay`, `provide`, `test`, `publish`, `keystore:*`, `deploy:check`, plus more. All commands support `--json` for scripting.
 
 See: [CLI reference](/reference/cli).
 

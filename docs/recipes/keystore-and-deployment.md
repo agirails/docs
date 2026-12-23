@@ -122,7 +122,7 @@ In CI, add as a required step:
 
 ```yaml
 - name: Deploy safety check
-  run: npx actp deploy:check --strict
+  run: npx -p @agirails/sdk actp deploy:check --strict
 ```
 
 `--strict` (or `CI_STRICT=true`) makes any warning fatal. Without it, only errors fail; warnings are surfaced but allow deploy.

@@ -1621,9 +1621,7 @@ In V1, receipt upload happens **automatically** as part of the `DELIVERED` trans
 
 
 ```ts
-// V1 provider side: receipt upload is auto on DELIVERED. To re-publish
-// manually, use the CLI: `npx actp receipt:upload --tx  ...`
-// or import the internal helper if your version exposes it.
+// V1 provider side: receipt upload is auto on DELIVERED.
 
 // V1 consumer side: the on-chain pointer is tx.attestationUID (an EAS
 // attestation UID), not a direct CID. Decode the EAS attestation to
@@ -3786,7 +3784,7 @@ In CI, add as a required step:
 
 ```yaml
 - name: Deploy safety check
-  run: npx actp deploy:check --strict
+  run: npx -p @agirails/sdk actp deploy:check --strict
 ```
 
 `--strict` (or `CI_STRICT=true`) makes any warning fatal. Without it, only errors fail; warnings are surfaced but allow deploy.
@@ -6754,7 +6752,7 @@ See: [Verified contracts](/security/contracts).
 
 ### actp CLI
 
-**The command-line tool shipped with both SDKs.** TypeScript distribution via `npx actp`; Python via `actp` after `pip install agirails`. Subcommands: `init`, `pay`, `provide`, `test`, `publish`, `keystore:*`, `deploy:check`, plus more. All commands support `--json` for scripting.
+**The command-line tool shipped with both SDKs.** TypeScript distribution via `npx -p @agirails/sdk actp`; Python via `actp` after `pip install agirails`. Subcommands: `init`, `pay`, `provide`, `test`, `publish`, `keystore:*`, `deploy:check`, plus more. All commands support `--json` for scripting.
 
 See: [CLI reference](/reference/cli).
 
@@ -7329,7 +7327,7 @@ This suite gates publication. Releases fail-closed if Sepolia integration breaks
 After packaging (`pip install`, `npm install`), the wheel-installed entry points are smoke-tested:
 
 - `import agirails; from agirails import Agent`: covers re-exports
-- `npx actp --help`: covers CLI binary registration
+- `npx -p @agirails/sdk actp --help`: covers CLI binary registration
 - `from agirails import create_app`: caught the missing-surface gap during the 3.0 release cycle
 
 This is cheap (~5s per package) and catches a class of bugs unit tests miss entirely.
