@@ -88,7 +88,6 @@ const sidebars: SidebarsConfig = {
         'recipes/receipts-and-discovery',
         'recipes/keystore-and-deployment',
         'recipes/production-checklist',
-        'recipes/n8n',
         'recipes/langchain',
         'recipes/crewai',
         'recipes/claude-code-plugin',

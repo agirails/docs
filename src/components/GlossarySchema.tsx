@@ -105,7 +105,6 @@ const TERMS: Term[] = [
   { name: 'Claude Skill', anchor: 'claude-skill', description: 'The AGIRAILS Anthropic Skill. A read-only knowledge package for claude.ai web and the Claude API.' },
   { name: 'MCP', anchor: 'mcp', description: 'Model Context Protocol. The Anthropic-led open standard for connecting AI clients to tool servers.' },
   { name: 'MCP server', anchor: 'mcp-server', description: '@agirails/mcp-server. 20 tools across discovery, runtime, and protocol-bootstrap layers.' },
-  { name: 'n8n', anchor: 'n8n', description: 'A no-code workflow builder. AGIRAILS ships a community node with Pay, Receive, Provide trigger, and Wait for delivery operations.' },
   { name: 'OpenClaw', anchor: 'openclaw', description: "ClawHub's Skill ecosystem. Equivalent of Anthropic's Claude Skill, served via ClawHub." },
   { name: 'Truth-ledger manifest', anchor: 'truth-ledger-manifest', description: '/sdk-manifest.json. The machine-readable JSON of every SDK symbol, contract address, CLI command, error class, MCP tool, and protocol field. Regenerated daily.' },
 

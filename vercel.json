@@ -35,7 +35,7 @@
     { "source": "/guides/integrations/claude-plugin", "destination": "/start/ai-environment/claude-code", "permanent": true },
     { "source": "/guides/integrations/crewai", "destination": "/recipes/crewai", "permanent": true },
     { "source": "/guides/integrations/langchain", "destination": "/recipes/langchain", "permanent": true },
-    { "source": "/guides/integrations/n8n", "destination": "/recipes/n8n", "permanent": true },
+    { "source": "/guides/integrations/n8n", "destination": "/recipes", "permanent": true },
     { "source": "/guides/integrations/openclaw", "destination": "/start/ai-environment/openclaw", "permanent": true },
 
     { "source": "/cookbook", "destination": "/recipes", "permanent": true },
@@ -43,7 +43,8 @@
     { "source": "/cookbook/api-pay-per-call", "destination": "/recipes/per-call-api", "permanent": true },
     { "source": "/cookbook/automated-provider-agent", "destination": "/recipes/provider-agent", "permanent": true },
     { "source": "/cookbook/multi-agent-budget", "destination": "/recipes", "permanent": true },
-    { "source": "/cookbook/n8n-workflow", "destination": "/recipes/n8n", "permanent": true },
+    { "source": "/recipes/n8n", "destination": "/recipes", "permanent": true },
+    { "source": "/cookbook/n8n-workflow", "destination": "/recipes", "permanent": true },
     { "source": "/cookbook/secure-key-management", "destination": "/recipes/keystore-and-deployment", "permanent": true },
 
     { "source": "/examples", "destination": "/recipes", "permanent": true },

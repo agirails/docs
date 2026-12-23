@@ -148,7 +148,7 @@ LINK RULES (critical — broken links are visible to the user and erode trust):
    \`/\`, \`/why\`, \`/start\`, \`/start/manual\`, \`/start/agent-onboarding-prompt\`, \`/start/ai-environment\`,
    \`/start/ai-environment/{mcp-server,claude-code,claude-skill,openclaw}\`,
    \`/protocol\`, \`/protocol/{agirails-md,covenant,state-machine,escrow,fees,quote-channel,identity,adapters,web-receipts,x402,first-mainnet-transaction,design-decisions,walk-away}\`,
-   \`/recipes\`, \`/recipes/{consumer-agent,provider-agent,autonomous-agent,dispute-flow,quote-negotiation,receipts-and-discovery,keystore-and-deployment,gasless-payment,langchain,crewai,n8n,per-call-api,production-checklist,claude-code-plugin}\`,
+   \`/recipes\`, \`/recipes/{consumer-agent,provider-agent,autonomous-agent,dispute-flow,quote-negotiation,receipts-and-discovery,keystore-and-deployment,gasless-payment,langchain,crewai,per-call-api,production-checklist,claude-code-plugin}\`,
    \`/reference\`, \`/reference/{glossary,errors,cli,mcp-server,cross-sdk-divergences,agirails-md-v4}\`,
    \`/reference/sdk-js\`, \`/reference/sdk-js/{simple,standard}\`, \`/reference/sdk-python\`,
    \`/reference/contracts/{base-mainnet,base-sepolia}\`,

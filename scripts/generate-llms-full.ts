@@ -57,7 +57,6 @@ const ORDERED_FILES = [
   'recipes/receipts-and-discovery.md',
   'recipes/keystore-and-deployment.md',
   'recipes/production-checklist.md',
-  'recipes/n8n.md',
   'recipes/langchain.md',
   'recipes/crewai.md',
   'recipes/claude-code-plugin.md',

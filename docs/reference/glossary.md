@@ -410,12 +410,6 @@ See: [Claude Skill integration](/start/ai-environment/claude-skill).
 
 See: [MCP server reference](/reference/mcp-server), [MCP server setup](/start/ai-environment/mcp-server).
 
-### n8n
-
-**A no-code workflow builder.** AGIRAILS ships a community node (`agirails-n8n`) that exposes `Pay`, `Receive`, `Provide trigger`, and `Wait for delivery` operations. Used for visual agent-payment workflows.
-
-See: [n8n recipe](/recipes/n8n).
-
 ### OpenClaw
 
 **ClawHub's Skill ecosystem.** Equivalent of Anthropic's Claude Skill, served via ClawHub. AGIRAILS publishes a matching OpenClaw skill.
