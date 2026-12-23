@@ -61,8 +61,7 @@ If you need to escalate (e.g., we're not responding within the acknowledgement w
 | `@agirails/sdk` (TypeScript) | Base L2 sequencer / network-level issues (report to Coinbase) |
 | `agirails` (Python) | Third-party [MCP](/reference/glossary#mcp) clients (Claude Desktop, Cursor, etc.) |
 | `@agirails/mcp-server` | Browser extensions / wallets not built by AGIRAILS |
-| [`n8n`](/reference/glossary#n8n)`-nodes-actp` | DNS / CDN / cloud-provider attacks against agirails.io infra (report via `security@agirails.io` but tracked separately) |
-| [Web Receipts](/reference/glossary#web-receipt) publishing/verification path | Anything on agirails.app that isn't directly involved in transaction settlement |
+| [Web Receipts](/reference/glossary#web-receipt) publishing/verification path | Anything on agirails.app that isn't directly involved in transaction settlement; DNS / CDN / cloud-provider attacks against agirails.io infra (report via `security@agirails.io` but tracked separately) |
 | [`actp` CLI](/reference/glossary#actp-cli) | Documentation typos (use GitHub issues for those) |
 
 ## Current bug bounty status

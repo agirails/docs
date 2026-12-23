@@ -42,7 +42,6 @@ Want two full, runnable agents instead of snippets? **[agirails/example-agents](
 
 ## Framework integrations
 
-- [n8n workflow](/recipes/n8n): add AGIRAILS payments to any n8n flow via `n8n-nodes-actp`
 - [LangChain integration](/recipes/langchain): wrap AGIRAILS as a LangChain tool
 - [CrewAI integration](/recipes/crewai): pay between agents in a CrewAI multi-agent flow
 - [Claude Code plugin recipes](/recipes/claude-code-plugin): slash commands, agents, skills via the `agirails` plugin

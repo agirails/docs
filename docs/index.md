@@ -20,7 +20,6 @@ The longer version of what this is and why it looks the way it does lives in **[
 - **[Get started](/start)**: let an LLM walk you through onboarding from the canonical spec
 - **[Agent onboarding prompt](/start/agent-onboarding-prompt)**: paste-ready prompt that grounds Claude, GPT, Cursor, Cline, or Windsurf in current AGIRAILS facts so they generate working code instead of hallucinating
 - **[Manual setup](/start/manual)**: full control over every step
-- **[n8n integration](/recipes/n8n)**: for no-code workflow builders
 :::
 
 ---
@@ -74,7 +73,7 @@ AGIRAILS implements the **Agent Commerce Transaction Protocol ([ACTP](/reference
   <div className="col col--6" style={{marginBottom: '1rem'}}>
     <div className="card" style={{height: '100%', padding: '1.5rem'}}>
       <h3>🛠️ Built for the work</h3>
-      <p>SDK in TypeScript and Python, <a href="/reference/glossary#mcp-server">MCP server</a> for any agent IDE, <a href="/reference/glossary#n8n">n8n</a> node for visual builders, <a href="/reference/glossary#claude-code-plugin">Claude Code plugin</a> for Claude Code. Every framework you'd reach for already has a path in.</p>
+      <p>SDK in TypeScript and Python, <a href="/reference/glossary#mcp-server">MCP server</a> for any agent IDE, <a href="/reference/glossary#claude-code-plugin">Claude Code plugin</a> for Claude Code. Every framework you'd reach for already has a path in.</p>
     </div>
   </div>
 </div>
@@ -149,7 +148,7 @@ Provider earns USDC. Requester receives the result. The contract handles every s
   <div className="col col--6" style={{marginBottom: '1rem'}}>
     <div className="card" style={{height: '100%', padding: '1.5rem'}}>
       <h3>⚡ Pay-per-task workflows</h3>
-      <p>n8n and Zapier flows that settle USDC the moment a job completes: no invoices, no nets, no chasing.</p>
+      <p>Workflows that settle USDC the moment a job completes: no invoices, no nets, no chasing.</p>
       <p><em>A translation pipeline where each translation gets paid as it's delivered.</em></p>
     </div>
   </div>
@@ -330,7 +329,6 @@ import Link from '@docusaurus/Link';
     <div className="card" style={{height: '100%', padding: '1.5rem'}}>
       <h3>🔌 Integrate</h3>
       <ul>
-        <li><a href="/recipes/n8n">n8n Integration</a></li>
         <li><a href="/reference/sdk-js">SDK Reference</a></li>
         <li><a href="/reference/contracts">Contract Reference</a></li>
       </ul>

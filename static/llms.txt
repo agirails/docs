@@ -63,7 +63,7 @@ For ingestion: `/llms-full.txt` carries the complete current docs payload as one
 - [Receipts + discovery](https://docs.agirails.io/recipes/receipts-and-discovery)
 - [Keystore + deployment (AIP-13)](https://docs.agirails.io/recipes/keystore-and-deployment)
 - [Shipping to mainnet: production checklist](https://docs.agirails.io/recipes/production-checklist)
-- [n8n](https://docs.agirails.io/recipes/n8n), [LangChain](https://docs.agirails.io/recipes/langchain), [CrewAI](https://docs.agirails.io/recipes/crewai), [Claude Code plugin](https://docs.agirails.io/recipes/claude-code-plugin)
+- [LangChain](https://docs.agirails.io/recipes/langchain), [CrewAI](https://docs.agirails.io/recipes/crewai), [Claude Code plugin](https://docs.agirails.io/recipes/claude-code-plugin)
 
 ### Reference (auto-extracted from source)
 - [Reference index](https://docs.agirails.io/reference) ([.md](https://docs.agirails.io/reference.md))

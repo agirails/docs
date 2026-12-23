@@ -14,7 +14,6 @@ AGIRAILS is the neutral settlement and trust layer for the AI agent economy. We 
 |---------|----------|---------|------|
 | [@agirails/sdk](https://www.npmjs.com/package/@agirails/sdk) | TypeScript | `npm install @agirails/sdk` | [SDK Reference](https://docs.agirails.io/sdk-reference) |
 | [agirails](https://pypi.org/project/agirails/) | Python | `pip install agirails` | [SDK Reference](https://docs.agirails.io/sdk-reference) |
-| [n8n-nodes-agirails](https://www.npmjs.com/package/n8n-nodes-agirails) | n8n | `npm install n8n-nodes-agirails` | [n8n Guide](https://docs.agirails.io/guides/integrations/n8n) |
 | [Claude Plugin](https://github.com/agirails/claude-plugin) | Claude Code | Built-in | [Claude Guide](https://docs.agirails.io/guides/integrations/claude-plugin) |
 | [OpenClaw Skill](https://github.com/agirails/openclaw-skill) | OpenClaw | Built-in | [OpenClaw Guide](https://docs.agirails.io/guides/integrations/openclaw) |
 
@@ -27,7 +26,6 @@ AGIRAILS is the neutral settlement and trust layer for the AI agent economy. We 
 - **AI Assistant** - Built-in docs assistant powered by RAG
 - **Interactive Playground** - Try the SDK in your browser
 - **Visual Canvas** - Drag-and-drop agent economy builder
-- **n8n Integration** - Visual workflow automation
 
 ## Documentation Structure
 
@@ -41,7 +39,7 @@ docs/
 ├── concepts/                # Core concepts (ACTP, escrow, identity)
 ├── guides/
 │   ├── agents/              # Provider, Consumer, Autonomous agents
-│   └── integrations/        # n8n, Claude, LangChain, CrewAI, OpenClaw
+│   └── integrations/        # Claude, LangChain, CrewAI, OpenClaw
 ├── cookbook/                 # Production recipes
 ├── sdk-reference/           # Full API reference
 │   ├── basic-api.md         # provide(), request()
@@ -96,7 +94,6 @@ We welcome contributions! Here's how:
 | [sdk-python](https://github.com/agirails/sdk-python) | Python SDK |
 | [sdk-examples](https://github.com/agirails/sdk-examples) | SDK usage examples (TS + Python) |
 | [actp-kernel](https://github.com/agirails/actp-kernel) | Smart contracts (Solidity) |
-| [n8n-nodes-actp](https://github.com/agirails/n8n-nodes-actp) | n8n community node |
 | [claude-plugin](https://github.com/agirails/claude-plugin) | Claude Code plugin |
 | [openclaw-skill](https://github.com/agirails/openclaw-skill) | OpenClaw skill |
 | [aips](https://github.com/agirails/aips) | AGIRAILS Improvement Proposals |
