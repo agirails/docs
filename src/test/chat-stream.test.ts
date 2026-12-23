@@ -77,7 +77,7 @@ describe('chat handler', () => {
 
     const response = await post([userMessage]);
 
-    expect(await response.text().catch(() => '')).toBe('');
+    expect(await response.text()).toBe('');
     expect(modelRequests).toHaveLength(1);
   });
 
