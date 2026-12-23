@@ -73,8 +73,6 @@ The fee accumulates in `feeRecipient` (initially the AGIRAILS Treasury Safe; rot
 
 The `X402Adapter` route on Base mainnet goes **direct buyer → seller**, no ACTP protocol fee. The buyer pays the seller's stated amount; settlement is via [EIP-3009](/reference/glossary#eip-3009) / Permit2; no AGIRAILS kernel touch. This is by design: x402 is for use cases where the protocol overhead doesn't add value (e.g., $0.001/call inference).
 
-On sepolia, the deprecated `X402Relay` contract takes a configurable small bps cut for fee-splitting test scenarios. Not used in production.
-
 ## See also
 
 - [Escrow mechanism](/protocol/escrow): where the fee actually gets paid out

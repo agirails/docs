@@ -52,7 +52,7 @@ The minimal prompt above suffices for most integration flows. There are two case
 
 **Case 1: Specific framework integration**
 
-If the user is integrating with a specific framework (LangChain, CrewAI, [n8n](/reference/glossary#n8n)), prepend one line pointing at the specific recipe:
+If the user is integrating with a specific framework (LangChain, CrewAI), prepend one line pointing at the specific recipe:
 
 ```text
 The user is integrating with [LangChain]. Start by reading
