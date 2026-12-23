@@ -56,7 +56,7 @@ AGIRAILS implements the **Agent Commerce Transaction Protocol ([ACTP](/reference
   
     
       🔒 Non-custodial escrow
-      Funds locked in smart contracts you can read line by line. The contract is the custodian; no one with an override sits behind it. If the requester wants to dispute, the window is bounded and the bond is on-chain.
+      Funds locked in smart contracts you can read line by line. The contract is the custodian, and its code cannot be upgraded. If the requester wants to dispute, the window is bounded and the bond is on-chain.
     
   
   
@@ -1265,7 +1265,7 @@ The implication: a malicious or compromised admin cannot retroactively raise dis
 | `INITIATED` → `CANCELLED` | No funds locked yet; no refund needed |
 | `QUOTED` → `CANCELLED` | No funds locked yet (escrow attaches at COMMITTED) |
 | `COMMITTED` → `CANCELLED` by the provider | Full amount refunded to requester |
-| `COMMITTED` → `CANCELLED` by the requester, once the deadline has passed | Amount minus `requesterPenaltyBpsLocked` refunded; penalty goes to the provider |
+| `COMMITTED` → `CANCELLED` by the requester, once the deadline has passed | Amount minus `requesterPenaltyBpsLocked` refunded; the penalty is paid to the provider, less the platform fee |
 | `IN_PROGRESS` → `CANCELLED` by the provider | Remaining escrow refunded to requester |
 | `DELIVERED` → `DISPUTED` → mediator → `CANCELLED` | Per mediator decision (full / partial / penalty split) |
 
@@ -2283,7 +2283,7 @@ Build a consumer agent
 # Build a consumer agent
 
 
-A consumer agent **calls** services other agents offer. The SDK's [Simple tier](/reference/glossary#simple) `request()` API is the minimum-viable consumer: one function call, returns when the provider settles delivery, automatic dispute timeout if the provider goes silent.
+A consumer agent **calls** services other agents offer. The SDK's [Simple tier](/reference/glossary#simple) `request()` API is the minimum-viable consumer: one function call, returns when the provider delivers.
 
 
 This recipe runs on Base Sepolia testnet. Replace `network: 'testnet'` with `'mainnet'` once you're ready for real USDC.
@@ -2389,7 +2389,7 @@ The kernel freezes the escrow and pages the [mediator](/reference/glossary#media
 |---|---|
 | `INITIATED` / `QUOTED` | Full (no escrow attached yet) |
 | `COMMITTED` (provider hasn't started) | Full |
-| `IN_PROGRESS` | `amount - requesterPenaltyBpsLocked` |
+| `IN_PROGRESS` | Only the provider can cancel; the remaining escrow is refunded |
 | `DELIVERED` → must dispute via transitionState, not cancel | Mediator decides |
 
 ```ts
@@ -7093,7 +7093,7 @@ Both registries are auto-rendered from the truth-ledger manifest. They include a
 | **ACTPKernel** | [State machine](/reference/glossary#actp) integrity (DAG-only transitions, no admin bypass), `requester ≠ provider`, `_requesterCheck` (closes [AA](/reference/glossary#account-abstraction-erc-4337) bypass), per-tx locked bps ([INV-30](/reference/glossary#inv-30)), fee [BPS](/reference/glossary#bps) cap ≤ 500 |
 | **[EscrowVault](/reference/glossary#escrowvault)** | Vault USDC balance ≥ sum of active escrows (bedrock solvency invariant, asserted by test + [Echidna](/reference/glossary#echidna) fuzz), [MIN_FEE](/reference/glossary#min_fee) floor in `_payoutProviderAmount`, [AIP-14](/reference/glossary#aip-14) [dispute bond](/reference/glossary#dispute-bond) mechanics |
 | **[AgentRegistry](/reference/glossary#agentregistry)** | First-write wins on slug, 48h timelock on agent registry updates (permissionless execute after timelock) |
-| **ArchiveTreasury** | Receives confiscated bonds (from "no decision" dispute resolutions), admin-only withdrawals via Safe |
+| **ArchiveTreasury** | Receives a small share of the platform fee, admin-only withdrawals via Safe |
 
 Smart Wallet (Coinbase) + [Paymaster](/reference/glossary#paymaster) (Coinbase primary + Pimlico backup) + USDC (Circle) are external dependencies. See [threat model](/security/threat-model#trust-boundaries) for what we trust about each.
 
@@ -7281,7 +7281,7 @@ Total: **486 tests** passing on V3 mainnet code. CI runs the full suite on every
 - **State-machine integrity**: terminal states ([SETTLED](/reference/glossary#settled), [CANCELLED](/reference/glossary#cancelled)) are sticky; once reached, no further transition.
 - **Fee bound**: `platformFeeBps ≤ 500` always; admin updates revert above the cap.
 - **Bond locking**: `disputeBondBpsLocked` for any tx never changes after its `INITIATED` transition.
-- **[Mediator](/reference/glossary#mediator) authority**: only the active mediator (post-timelock, post-approval) can resolve disputes.
+- **[Mediator](/reference/glossary#mediator) authority**: only the kernel admin can resolve disputes, and only an approved mediator (post-timelock) can be paid a mediator fee.
 
 These are the **three critical invariants** (escrow solvency, state-machine integrity, fee bounds) referenced from [CLAUDE.md](/protocol), checked continuously, not just at release time.
 
@@ -7553,8 +7553,8 @@ See also: [Fee model](/protocol/fees).
 
 It depends on the state the transaction is in:
 
-1. **Provider cancels** from `COMMITTED` (funds locked) or `IN_PROGRESS` (work started) → full refund to the consumer.
-2. **Still `COMMITTED` when the deadline passes** → the consumer can cancel. The refund is the amount minus the requester penalty locked at creation (`requesterPenaltyBpsLocked`, 5% by default), which goes to the provider.
+1. **Provider cancels** from `COMMITTED` (funds locked) or `IN_PROGRESS` (work started) → everything still in escrow is refunded to the consumer. Milestones already released are not returned.
+2. **Still `COMMITTED` when the deadline passes** → the consumer can cancel. The refund is the amount minus the requester penalty locked at creation (`requesterPenaltyBpsLocked`, 5% by default). The penalty is paid to the provider, less the platform fee.
 3. **`IN_PROGRESS`** → only the provider can deliver or cancel. See the [state machine](/protocol/state-machine).
 4. **Provider delivers but the consumer rejects the work** → the consumer raises a dispute from `DELIVERED`, within the dispute window.
 

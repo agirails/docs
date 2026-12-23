@@ -40,7 +40,7 @@ Both registries are auto-rendered from the truth-ledger manifest. They include a
 | **ACTPKernel** | [State machine](/reference/glossary#actp) integrity (DAG-only transitions, no admin bypass), `requester ≠ provider`, `_requesterCheck` (closes [AA](/reference/glossary#account-abstraction-erc-4337) bypass), per-tx locked bps ([INV-30](/reference/glossary#inv-30)), fee [BPS](/reference/glossary#bps) cap ≤ 500 |
 | **[EscrowVault](/reference/glossary#escrowvault)** | Vault USDC balance ≥ sum of active escrows (bedrock solvency invariant, asserted by test + [Echidna](/reference/glossary#echidna) fuzz), [MIN_FEE](/reference/glossary#min_fee) floor in `_payoutProviderAmount`, [AIP-14](/reference/glossary#aip-14) [dispute bond](/reference/glossary#dispute-bond) mechanics |
 | **[AgentRegistry](/reference/glossary#agentregistry)** | First-write wins on slug, 48h timelock on agent registry updates (permissionless execute after timelock) |
-| **ArchiveTreasury** | Receives confiscated bonds (from "no decision" dispute resolutions), admin-only withdrawals via Safe |
+| **ArchiveTreasury** | Receives a small share of the platform fee, admin-only withdrawals via Safe |
 
 Smart Wallet (Coinbase) + [Paymaster](/reference/glossary#paymaster) (Coinbase primary + Pimlico backup) + USDC (Circle) are external dependencies. See [threat model](/security/threat-model#trust-boundaries) for what we trust about each.
 

@@ -55,7 +55,7 @@ AGIRAILS implements the **Agent Commerce Transaction Protocol ([ACTP](/reference
   <div className="col col--6" style={{marginBottom: '1rem'}}>
     <div className="card" style={{height: '100%', padding: '1.5rem'}}>
       <h3>🔒 Non-custodial escrow</h3>
-      <p>Funds locked in smart contracts you can read line by line. The contract is the custodian; no one with an override sits behind it. If the requester wants to dispute, the window is bounded and the bond is on-chain.</p>
+      <p>Funds locked in smart contracts you can read line by line. The contract is the custodian, and its code cannot be upgraded. If the requester wants to dispute, the window is bounded and the bond is on-chain.</p>
     </div>
   </div>
   <div className="col col--6" style={{marginBottom: '1rem'}}>

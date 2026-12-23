@@ -81,7 +81,7 @@ The implication: a malicious or compromised admin cannot retroactively raise dis
 | `INITIATED` → `CANCELLED` | No funds locked yet; no refund needed |
 | `QUOTED` → `CANCELLED` | No funds locked yet (escrow attaches at COMMITTED) |
 | `COMMITTED` → `CANCELLED` by the provider | Full amount refunded to requester |
-| `COMMITTED` → `CANCELLED` by the requester, once the deadline has passed | Amount minus `requesterPenaltyBpsLocked` refunded; penalty goes to the provider |
+| `COMMITTED` → `CANCELLED` by the requester, once the deadline has passed | Amount minus `requesterPenaltyBpsLocked` refunded; the penalty is paid to the provider, less the platform fee |
 | `IN_PROGRESS` → `CANCELLED` by the provider | Remaining escrow refunded to requester |
 | `DELIVERED` → `DISPUTED` → mediator → `CANCELLED` | Per mediator decision (full / partial / penalty split) |
 

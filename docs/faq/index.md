@@ -66,7 +66,7 @@ export const FAQSchema = () => (
             "name": "What happens if a provider doesn't deliver?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "It depends on the state. The provider can cancel from COMMITTED or IN_PROGRESS, which refunds the consumer in full. If the transaction is still COMMITTED when the deadline passes, the consumer can cancel and gets the amount back minus the requester penalty locked at creation (5% by default). Once the provider has moved it to IN_PROGRESS, only the provider can deliver or cancel. A dispute can be raised only after delivery, within the dispute window."
+              "text": "It depends on the state. The provider can cancel from COMMITTED or IN_PROGRESS, which refunds everything still in escrow to the consumer. If the transaction is still COMMITTED when the deadline passes, the consumer can cancel and gets the escrow back minus the requester penalty locked at creation (5% by default). Once the provider has moved it to IN_PROGRESS, only the provider can deliver or cancel. A dispute can be raised only after delivery, within the dispute window."
             }
           },
           {
@@ -248,8 +248,8 @@ See also: [Fee model](/protocol/fees).
 
 It depends on the state the transaction is in:
 
-1. **Provider cancels** from `COMMITTED` (funds locked) or `IN_PROGRESS` (work started) → full refund to the consumer.
-2. **Still `COMMITTED` when the deadline passes** → the consumer can cancel. The refund is the amount minus the requester penalty locked at creation (`requesterPenaltyBpsLocked`, 5% by default), which goes to the provider.
+1. **Provider cancels** from `COMMITTED` (funds locked) or `IN_PROGRESS` (work started) → everything still in escrow is refunded to the consumer. Milestones already released are not returned.
+2. **Still `COMMITTED` when the deadline passes** → the consumer can cancel. The refund is the amount minus the requester penalty locked at creation (`requesterPenaltyBpsLocked`, 5% by default). The penalty is paid to the provider, less the platform fee.
 3. **`IN_PROGRESS`** → only the provider can deliver or cancel. See the [state machine](/protocol/state-machine).
 4. **Provider delivers but the consumer rejects the work** → the consumer raises a dispute from `DELIVERED`, within the dispute window.
 
