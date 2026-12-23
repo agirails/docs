@@ -86,7 +86,7 @@ See: [Covenant](/protocol/covenant), [V4 schema reference](/reference/agirails-m
 
 ### Dispute bond
 
-**The collateral a disputer posts when raising a dispute.** `max(transaction_amount × 5%, $1 USDC)`. Returned per mediator decision: sides with disputer = bond returned; sides against = bond awarded to counterparty; no decision = bond burned to vault treasury. Designed so disputes are cheap when justified, costly when frivolous.
+**The collateral a disputer posts when raising a dispute.** `max(transaction_amount × 5%, $1 USDC)`. If the dispute settles, the bond goes to the party not at fault. If it is cancelled, the bond returns to the disputer. Designed so disputes are cheap when justified, costly when frivolous.
 
 See: [Escrow + dispute bonds](/protocol/escrow), [Dispute flow](/recipes/dispute-flow).
 
@@ -114,7 +114,7 @@ See: [Escrow](/protocol/escrow#inv-30--per-transaction-locked-bps).
 
 ### Mediator
 
-**The authorized dispute resolver.** Currently the AGIRAILS team multisig with a 24-hour timelock on re-approval (closes a racing window per FIND-009 from the Apex audit). V2 roadmap: Kleros or UMA integration for decentralized arbitration.
+**The authorized dispute resolver.** On Base mainnet, only the kernel admin can resolve a dispute: a 2-of-4 Safe operated by AGIRAILS. It can also name an approved mediator address to receive a fee of up to 10% of the transaction amount; approving one takes effect after 2 days. V2 roadmap: Kleros or UMA integration for decentralized arbitration.
 
 See: [Audits FIND-009](/security/audits).
 

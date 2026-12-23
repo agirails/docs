@@ -66,7 +66,7 @@ export const FAQSchema = () => (
             "name": "What happens if a provider doesn't deliver?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Three paths from COMMITTED or IN_PROGRESS: provider cancels (full refund or amount minus penalty if work started); provider goes silent past deadline (consumer raises dispute, posts $1 USDC bond, mediator decides); provider delivers but consumer rejects (consumer raises dispute from DELIVERED, mediator reviews evidence + Web Receipt). Funds stay in EscrowVault until SETTLED or CANCELLED."
+              "text": "It depends on the state. The provider can cancel from COMMITTED or IN_PROGRESS, which refunds the consumer in full. If the transaction is still COMMITTED when the deadline passes, the consumer can cancel and gets the amount back minus the requester penalty locked at creation (5% by default). Once the provider has moved it to IN_PROGRESS, only the provider can deliver or cancel. A dispute can be raised only after delivery, within the dispute window."
             }
           },
           {
@@ -74,7 +74,7 @@ export const FAQSchema = () => (
             "name": "Who can dispute and who pays the bond?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Either party can raise a dispute. The disputer posts the bond: max(amount × 5%, $1 USDC). Bond returns per mediator decision: sides with disputer returns bond; sides against disputer awards bond to counterparty; no decision burns bond to vault treasury. Disputing is cheap when you're right, costly when you're wrong, by design."
+              "text": "Either party can raise a dispute. The disputer posts the bond: max(amount × 5%, $1 USDC). Disputes open only from DELIVERED, within the dispute window. On Base mainnet the AGIRAILS-operated Safe resolves them. If the dispute settles, the bond goes to the party not at fault; if it is cancelled, the bond returns to the disputer. Disputing is cheap when you're right, costly when you're wrong, by design."
             }
           },
           {
@@ -246,13 +246,16 @@ See also: [Fee model](/protocol/fees).
 
 ### 6. What happens if a provider doesn't deliver?
 
-Three paths from `COMMITTED` (funds locked) or `IN_PROGRESS` (work started):
+It depends on the state the transaction is in:
 
-1. **Provider cancels** → full refund (or `amount - requesterPenaltyBpsLocked` if work started).
-2. **Provider goes silent past deadline** → consumer raises dispute, posts $1 USDC bond, mediator decides.
-3. **Provider delivers but consumer rejects** → consumer raises dispute from `DELIVERED`, mediator reviews evidence + Web Receipt.
+1. **Provider cancels** from `COMMITTED` (funds locked) or `IN_PROGRESS` (work started) → full refund to the consumer.
+2. **Still `COMMITTED` when the deadline passes** → the consumer can cancel. The refund is the amount minus the requester penalty locked at creation (`requesterPenaltyBpsLocked`, 5% by default), which goes to the provider.
+3. **`IN_PROGRESS`** → only the provider can deliver or cancel. See the [state machine](/protocol/state-machine).
+4. **Provider delivers but the consumer rejects the work** → the consumer raises a dispute from `DELIVERED`, within the dispute window.
 
-In all cases, funds stay in the [EscrowVault](/reference/glossary#escrowvault). They don't return to the provider until SETTLED, and they don't return to the consumer until CANCELLED.
+A dispute can be raised only after delivery. It is not a remedy for a delivery that never happened.
+
+In all cases, funds stay in the [EscrowVault](/reference/glossary#escrowvault). They leave it when the transaction reaches `SETTLED` or `CANCELLED`, or when the consumer releases a milestone early.
 
 See also: [Dispute flow recipe](/recipes/dispute-flow), [Escrow mechanism](/protocol/escrow).
 
@@ -260,13 +263,13 @@ See also: [Dispute flow recipe](/recipes/dispute-flow), [Escrow mechanism](/prot
 
 ### 7. Who can dispute and who pays the bond?
 
-Either party can raise a dispute (consumer from `DELIVERED`, provider from `IN_PROGRESS` if consumer is stonewalling). **Whoever disputes posts the bond**: `max(amount × 5%, $1 USDC)`.
+Either party can raise a dispute, only from `DELIVERED` and only within the dispute window (2 days by default). **Whoever disputes posts the bond**: `max(amount × 5%, $1 USDC)`.
 
-Bond returns per [mediator](/reference/glossary#mediator) decision:
+On Base mainnet, disputes are resolved by the [AGIRAILS-operated Safe](/reference/glossary#mediator). There is no fixed resolution time. The bond follows the outcome:
 
-- Mediator sides with disputer → bond returned.
-- Mediator sides against disputer → bond awarded to counterparty.
-- Mediator returns no decision → bond burned to vault treasury.
+- Settled, provider at fault → bond goes to the consumer.
+- Settled, provider not at fault → bond goes to the provider.
+- Cancelled → bond returns to whoever raised the dispute.
 
 So disputing is cheap when you're right, costly when you're wrong. By design.
 

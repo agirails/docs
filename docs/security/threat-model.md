@@ -17,7 +17,7 @@ The precise version: what [ACTP](/reference/glossary#actp) **does** protect agai
 
 | Threat | Mechanism | Where |
 |---|---|---|
-| **Provider non-delivery** | Escrow lock at [COMMITTED](/reference/glossary#committed), refund path through [DISPUTED](/reference/glossary#disputed) | On-chain ([`EscrowVault`](/reference/glossary#escrowvault)) |
+| **Provider non-delivery** | Escrow lock at [COMMITTED](/reference/glossary#committed), requester can cancel once the deadline passes if work has not started | On-chain ([`EscrowVault`](/reference/glossary#escrowvault)) |
 | **Requester non-payment** | USDC locked upfront before provider starts work | On-chain (`linkEscrow` at COMMITTED) |
 | **Self-funding attack** (requester == provider) | Kernel rejects identical addresses | On-chain (`ACTPKernel.createTransaction`) |
 | **Fee gaming** (admin sets fee above bound) | `platformFeeBps` capped at 500 (5%) hardcoded; [MIN_FEE](/reference/glossary#min_fee) = $0.05 enforced | On-chain since V3 |

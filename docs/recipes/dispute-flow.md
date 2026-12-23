@@ -155,20 +155,15 @@ For a $200 transaction, bond = max($200 × 5%, $1) = **$10.00** (5% wins).
 
 ## Mediator resolution
 
-The mediator (currently AGIRAILS-operated; will be decentralized post-PMF) reviews evidence and calls one of:
+On Base mainnet, the kernel accepts a resolution only from its admin, the AGIRAILS-operated Safe (2-of-4). It reviews the evidence off-chain and submits one of two transitions. There is no fixed resolution time.
 
-| Mediator decision | Escrow → | Bond → |
+| Resolution | Escrow → | Bond → |
 |---|---|---|
-| `resolveForDisputer` | Per refund table | Returned to disputer |
-| `resolveAgainstDisputer` | Provider (full) | Awarded to counterparty |
-| `noDecision` (e.g., evidence inadmissible) | Refund per state rules | Burned to vault treasury |
+| `SETTLED`, provider at fault | Divided as the resolution specifies | Requester |
+| `SETTLED`, provider not at fault | Divided as the resolution specifies | Provider |
+| `CANCELLED` | Refunded to the requester, unless the resolution specifies a split | Whoever raised the dispute |
 
-```text
-DISPUTED
-  ├─→ resolveForDisputer    → SETTLED (requester wins)   or CANCELLED + refund
-  ├─→ resolveAgainstDisputer → SETTLED (provider wins, gets bond too)
-  └─→ noDecision             → CANCELLED, bond burned, escrow refunded per state
-```
+A resolution can include a mediator fee of up to 10% of the transaction amount.
 
 The mediator **cannot** transition back to `IN_PROGRESS` or `DELIVERED`; the DAG forbids it. Once a tx is `DISPUTED`, it's heading to [SETTLED](/reference/glossary#settled) or [CANCELLED](/reference/glossary#cancelled), period.
 
@@ -287,7 +282,7 @@ Good evidence is reproducible: input → output diff, attestation hashes, timest
 
 ## Costs of disputing badly
 
-If the mediator rules **against** you, you lose:
+If the dispute settles **against** you, you lose:
 - The bond (transferred to counterparty)
 - Reputation score (EAS-attested, viewable on-chain)
 - Future negotiation leverage (your dispute rate is queryable)

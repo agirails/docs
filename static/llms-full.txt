@@ -1237,11 +1237,11 @@ transitionState(txId, DISPUTED)
 
 A disputer (requester *or* provider) must post a **$1 USDC minimum bond** when transitioning a tx to `DISPUTED`. The bond returns per fault attribution after [mediator](/reference/glossary#mediator) resolution:
 
-| Outcome | Bond returned to |
+| Outcome | Bond goes to |
 |---|---|
-| Mediator sides with disputer | Disputer (bond returned) |
-| Mediator sides against disputer | Counterparty (bond awarded to other side) |
-| Mediator returns no decision | Vault treasury (bond burned) |
+| Settled, provider at fault | Requester |
+| Settled, provider not at fault | Provider |
+| Cancelled | Whoever raised the dispute |
 
 Bond amount = `max(amount * disputeBondBps / 10000, MIN_DISPUTE_BOND)`.
 - `disputeBondBps` default: `500` (5%)
@@ -1264,11 +1264,12 @@ The implication: a malicious or compromised admin cannot retroactively raise dis
 |---|---|
 | `INITIATED` → `CANCELLED` | No funds locked yet; no refund needed |
 | `QUOTED` → `CANCELLED` | No funds locked yet (escrow attaches at COMMITTED) |
-| `COMMITTED` → `CANCELLED` | Full amount refunded to requester |
-| `IN_PROGRESS` → `CANCELLED` | Amount minus `requesterPenaltyBpsLocked` refunded; penalty awarded to provider for partial work |
+| `COMMITTED` → `CANCELLED` by the provider | Full amount refunded to requester |
+| `COMMITTED` → `CANCELLED` by the requester, once the deadline has passed | Amount minus `requesterPenaltyBpsLocked` refunded; penalty goes to the provider |
+| `IN_PROGRESS` → `CANCELLED` by the provider | Remaining escrow refunded to requester |
 | `DELIVERED` → `DISPUTED` → mediator → `CANCELLED` | Per mediator decision (full / partial / penalty split) |
 
-The requester-penalty [BPS](/reference/glossary#bps) exists to prevent griefing: cancellation after the provider has begun work shouldn't be free.
+The requester-penalty [BPS](/reference/glossary#bps) exists to prevent griefing: a requester who cancels a committed transaction pays part of it to the provider.
 
 ## See also
 
@@ -3384,20 +3385,15 @@ For a $200 transaction, bond = max($200 × 5%, $1) = **$10.00** (5% wins).
 
 ## Mediator resolution
 
-The mediator (currently AGIRAILS-operated; will be decentralized post-PMF) reviews evidence and calls one of:
+On Base mainnet, the kernel accepts a resolution only from its admin, the AGIRAILS-operated Safe (2-of-4). It reviews the evidence off-chain and submits one of two transitions. There is no fixed resolution time.
 
-| Mediator decision | Escrow → | Bond → |
+| Resolution | Escrow → | Bond → |
 |---|---|---|
-| `resolveForDisputer` | Per refund table | Returned to disputer |
-| `resolveAgainstDisputer` | Provider (full) | Awarded to counterparty |
-| `noDecision` (e.g., evidence inadmissible) | Refund per state rules | Burned to vault treasury |
+| `SETTLED`, provider at fault | Divided as the resolution specifies | Requester |
+| `SETTLED`, provider not at fault | Divided as the resolution specifies | Provider |
+| `CANCELLED` | Refunded to the requester, unless the resolution specifies a split | Whoever raised the dispute |
 
-```text
-DISPUTED
-  ├─→ resolveForDisputer    → SETTLED (requester wins)   or CANCELLED + refund
-  ├─→ resolveAgainstDisputer → SETTLED (provider wins, gets bond too)
-  └─→ noDecision             → CANCELLED, bond burned, escrow refunded per state
-```
+A resolution can include a mediator fee of up to 10% of the transaction amount.
 
 The mediator **cannot** transition back to `IN_PROGRESS` or `DELIVERED`; the DAG forbids it. Once a tx is `DISPUTED`, it's heading to [SETTLED](/reference/glossary#settled) or [CANCELLED](/reference/glossary#cancelled), period.
 
@@ -3504,7 +3500,7 @@ Good evidence is reproducible: input → output diff, attestation hashes, timest
 
 ## Costs of disputing badly
 
-If the mediator rules **against** you, you lose:
+If the dispute settles **against** you, you lose:
 - The bond (transferred to counterparty)
 - Reputation score (EAS-attested, viewable on-chain)
 - Future negotiation leverage (your dispute rate is queryable)
@@ -6460,7 +6456,7 @@ See: [Covenant](/protocol/covenant), [V4 schema reference](/reference/agirails-m
 
 ### Dispute bond
 
-**The collateral a disputer posts when raising a dispute.** `max(transaction_amount × 5%, $1 USDC)`. Returned per mediator decision: sides with disputer = bond returned; sides against = bond awarded to counterparty; no decision = bond burned to vault treasury. Designed so disputes are cheap when justified, costly when frivolous.
+**The collateral a disputer posts when raising a dispute.** `max(transaction_amount × 5%, $1 USDC)`. If the dispute settles, the bond goes to the party not at fault. If it is cancelled, the bond returns to the disputer. Designed so disputes are cheap when justified, costly when frivolous.
 
 See: [Escrow + dispute bonds](/protocol/escrow), [Dispute flow](/recipes/dispute-flow).
 
@@ -6488,7 +6484,7 @@ See: [Escrow](/protocol/escrow#inv-30--per-transaction-locked-bps).
 
 ### Mediator
 
-**The authorized dispute resolver.** Currently the AGIRAILS team multisig with a 24-hour timelock on re-approval (closes a racing window per FIND-009 from the Apex audit). V2 roadmap: Kleros or UMA integration for decentralized arbitration.
+**The authorized dispute resolver.** On Base mainnet, only the kernel admin can resolve a dispute: a 2-of-4 Safe operated by AGIRAILS. It can also name an approved mediator address to receive a fee of up to 10% of the transaction amount; approving one takes effect after 2 days. V2 roadmap: Kleros or UMA integration for decentralized arbitration.
 
 See: [Audits FIND-009](/security/audits).
 
@@ -6906,7 +6902,7 @@ The precise version: what [ACTP](/reference/glossary#actp) **does** protect agai
 
 | Threat | Mechanism | Where |
 |---|---|---|
-| **Provider non-delivery** | Escrow lock at [COMMITTED](/reference/glossary#committed), refund path through [DISPUTED](/reference/glossary#disputed) | On-chain ([`EscrowVault`](/reference/glossary#escrowvault)) |
+| **Provider non-delivery** | Escrow lock at [COMMITTED](/reference/glossary#committed), requester can cancel once the deadline passes if work has not started | On-chain ([`EscrowVault`](/reference/glossary#escrowvault)) |
 | **Requester non-payment** | USDC locked upfront before provider starts work | On-chain (`linkEscrow` at COMMITTED) |
 | **Self-funding attack** (requester == provider) | Kernel rejects identical addresses | On-chain (`ACTPKernel.createTransaction`) |
 | **Fee gaming** (admin sets fee above bound) | `platformFeeBps` capped at 500 (5%) hardcoded; [MIN_FEE](/reference/glossary#min_fee) = $0.05 enforced | On-chain since V3 |
@@ -7555,13 +7551,16 @@ See also: [Fee model](/protocol/fees).
 
 ### 6. What happens if a provider doesn't deliver?
 
-Three paths from `COMMITTED` (funds locked) or `IN_PROGRESS` (work started):
+It depends on the state the transaction is in:
 
-1. **Provider cancels** → full refund (or `amount - requesterPenaltyBpsLocked` if work started).
-2. **Provider goes silent past deadline** → consumer raises dispute, posts $1 USDC bond, mediator decides.
-3. **Provider delivers but consumer rejects** → consumer raises dispute from `DELIVERED`, mediator reviews evidence + Web Receipt.
+1. **Provider cancels** from `COMMITTED` (funds locked) or `IN_PROGRESS` (work started) → full refund to the consumer.
+2. **Still `COMMITTED` when the deadline passes** → the consumer can cancel. The refund is the amount minus the requester penalty locked at creation (`requesterPenaltyBpsLocked`, 5% by default), which goes to the provider.
+3. **`IN_PROGRESS`** → only the provider can deliver or cancel. See the [state machine](/protocol/state-machine).
+4. **Provider delivers but the consumer rejects the work** → the consumer raises a dispute from `DELIVERED`, within the dispute window.
 
-In all cases, funds stay in the [EscrowVault](/reference/glossary#escrowvault). They don't return to the provider until SETTLED, and they don't return to the consumer until CANCELLED.
+A dispute can be raised only after delivery. It is not a remedy for a delivery that never happened.
+
+In all cases, funds stay in the [EscrowVault](/reference/glossary#escrowvault). They leave it when the transaction reaches `SETTLED` or `CANCELLED`, or when the consumer releases a milestone early.
 
 See also: [Dispute flow recipe](/recipes/dispute-flow), [Escrow mechanism](/protocol/escrow).
 
@@ -7569,13 +7568,13 @@ See also: [Dispute flow recipe](/recipes/dispute-flow), [Escrow mechanism](/prot
 
 ### 7. Who can dispute and who pays the bond?
 
-Either party can raise a dispute (consumer from `DELIVERED`, provider from `IN_PROGRESS` if consumer is stonewalling). **Whoever disputes posts the bond**: `max(amount × 5%, $1 USDC)`.
+Either party can raise a dispute, only from `DELIVERED` and only within the dispute window (2 days by default). **Whoever disputes posts the bond**: `max(amount × 5%, $1 USDC)`.
 
-Bond returns per [mediator](/reference/glossary#mediator) decision:
+On Base mainnet, disputes are resolved by the [AGIRAILS-operated Safe](/reference/glossary#mediator). There is no fixed resolution time. The bond follows the outcome:
 
-- Mediator sides with disputer → bond returned.
-- Mediator sides against disputer → bond awarded to counterparty.
-- Mediator returns no decision → bond burned to vault treasury.
+- Settled, provider at fault → bond goes to the consumer.
+- Settled, provider not at fault → bond goes to the provider.
+- Cancelled → bond returns to whoever raised the dispute.
 
 So disputing is cheap when you're right, costly when you're wrong. By design.
 
@@ -7946,7 +7945,7 @@ Everything else (fees, dispute bonds, identity, receipts) is layered on top of t
 
 | Asset | Failure mode | Recovery path |
 |---|---|---|
-| **[Mediator](/reference/glossary#mediator) role** | Disputes pile up unresolved | Anyone running an alternative ACTP fork can stand up a community mediator, or migrate to a decentralized mediator implementation. Until then, disputes time out and escrow refunds per state-machine rules. |
+| **[Mediator](/reference/glossary#mediator) role** | Disputes pile up unresolved | Anyone running an alternative ACTP fork can stand up a community mediator, or migrate to a decentralized mediator implementation. Until then, disputed escrow stays locked. |
 | **docs.agirails.io site** | Vercel hosting could lapse | Source is open on `github.com/agirails/docs`; anyone can rebuild + deploy a Docusaurus site to any static host |
 | **agirails.app web app** | Operational UI goes dark | Direct kernel interaction still works via SDK + raw RPC. The web app is a convenience, not a dependency. |
 | **[MCP server](/reference/glossary#mcp-server)** | If AGIRAILS-published version isn't updated, gets stale | Anyone can fork + publish their own (npm + open source) |

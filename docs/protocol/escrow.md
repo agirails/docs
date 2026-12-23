@@ -52,11 +52,11 @@ transitionState(txId, DISPUTED)
 
 A disputer (requester *or* provider) must post a **$1 USDC minimum bond** when transitioning a tx to `DISPUTED`. The bond returns per fault attribution after [mediator](/reference/glossary#mediator) resolution:
 
-| Outcome | Bond returned to |
+| Outcome | Bond goes to |
 |---|---|
-| Mediator sides with disputer | Disputer (bond returned) |
-| Mediator sides against disputer | Counterparty (bond awarded to other side) |
-| Mediator returns no decision | Vault treasury (bond burned) |
+| Settled, provider at fault | Requester |
+| Settled, provider not at fault | Provider |
+| Cancelled | Whoever raised the dispute |
 
 Bond amount = `max(amount * disputeBondBps / 10000, MIN_DISPUTE_BOND)`.
 - `disputeBondBps` default: `500` (5%)
@@ -80,11 +80,12 @@ The implication: a malicious or compromised admin cannot retroactively raise dis
 |---|---|
 | `INITIATED` → `CANCELLED` | No funds locked yet; no refund needed |
 | `QUOTED` → `CANCELLED` | No funds locked yet (escrow attaches at COMMITTED) |
-| `COMMITTED` → `CANCELLED` | Full amount refunded to requester |
-| `IN_PROGRESS` → `CANCELLED` | Amount minus `requesterPenaltyBpsLocked` refunded; penalty awarded to provider for partial work |
+| `COMMITTED` → `CANCELLED` by the provider | Full amount refunded to requester |
+| `COMMITTED` → `CANCELLED` by the requester, once the deadline has passed | Amount minus `requesterPenaltyBpsLocked` refunded; penalty goes to the provider |
+| `IN_PROGRESS` → `CANCELLED` by the provider | Remaining escrow refunded to requester |
 | `DELIVERED` → `DISPUTED` → mediator → `CANCELLED` | Per mediator decision (full / partial / penalty split) |
 
-The requester-penalty [BPS](/reference/glossary#bps) exists to prevent griefing: cancellation after the provider has begun work shouldn't be free.
+The requester-penalty [BPS](/reference/glossary#bps) exists to prevent griefing: a requester who cancels a committed transaction pays part of it to the provider.
 
 ## See also
 
