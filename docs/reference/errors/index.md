@@ -39,7 +39,7 @@ Every error in both SDKs extends from a common `ACTPError` (TS) / `ACTPError` (P
 
 **Cause.** The transaction's deadline (set at createTransaction, default 600s) has passed without delivery.
 
-**Fix.** For new transactions, increase `deadline_seconds`. For an expired one, the requester can transition to CANCELLED. See /recipes/dispute-flow.
+**Fix.** For new transactions, increase `deadline_seconds`. For an expired one, the requester can cancel while it is still COMMITTED or not yet funded. From IN_PROGRESS, only the provider can cancel. See /recipes/dispute-flow.
 
 ### `DEADLINE_PASSED` {#deadline_passed}
 
@@ -47,7 +47,7 @@ Every error in both SDKs extends from a common `ACTPError` (TS) / `ACTPError` (P
 
 **Cause.** The transaction's deadline (set at create_transaction, default 600s) has passed without delivery.
 
-**Fix.** For new transactions, increase `deadline_seconds`. For an expired one, the requester can transition to CANCELLED. See /recipes/dispute-flow.
+**Fix.** For new transactions, increase `deadline_seconds`. For an expired one, the requester can cancel while it is still COMMITTED or not yet funded. From IN_PROGRESS, only the provider can cancel. See /recipes/dispute-flow.
 
 ### `DELIVERY_FAILED` {#delivery_failed}
 

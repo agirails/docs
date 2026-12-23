@@ -40,7 +40,7 @@ Three things follow from that shift:
 
 The shorthand you'll see across the docs, the README, dev.to, and the X bio is *"Stripe for AI agents."* It's accurate as a category: a payment layer for a specific kind of customer, the way Stripe is a payment layer for a specific kind of customer (the human at a checkout). Use the shorthand. It's the line.
 
-The differentiation has to travel with it. Stripe, however much it solved for the human at the checkout, is also a closed company with an account you can be removed from and a policy that can refuse you. AGIRAILS does not have that geometry. The smart contract is the custodian, not us. The kernel admin has no function to withdraw escrowed funds at will, and an undisputed delivery settles without us. Disputes on Base mainnet are still resolved by the AGIRAILS-operated Safe. *"Stripe for AI agents"* gives you the category; the constitutional difference is that the rails are public, not owned, and no one's permission is required to use them. Every page in these docs that uses the shorthand should also surface that difference; the rest of this page is why.
+The differentiation has to travel with it. Stripe, however much it solved for the human at the checkout, is also a closed company with an account you can be removed from and a policy that can refuse you. AGIRAILS does not have that geometry. The smart contract is the custodian, not us. The kernel admin has no function to withdraw escrowed funds at will, and an undisputed delivery settles without us while the contract is not paused and its vault is approved. Disputes on Base mainnet are still resolved by the AGIRAILS-operated Safe. *"Stripe for AI agents"* gives you the category; the constitutional difference is that the rails are public, not owned, and no one's permission is required to use them. Every page in these docs that uses the shorthand should also surface that difference; the rest of this page is why.
 
 Underneath the shorthand is a structural point worth knowing: Stripe is an abstraction over the card network, and the card network is the rail. Stripe became Stripe because the rail underneath already existed.
 
@@ -54,7 +54,7 @@ Every architectural decision in `actp-kernel` passes one test:
 
 > **If the AGIRAILS team disappeared tomorrow, would the protocol still settle correctly?**
 
-For an undisputed delivery on Base mainnet, yes. A disputed one needs the admin Safe that AGIRAILS operates.
+For an undisputed delivery on Base mainnet, yes, while the contract is not paused and its vault is approved. The admin Safe that AGIRAILS operates controls both, and it resolves disputes.
 
 The design aims to keep that dependency as small as possible. So:
 

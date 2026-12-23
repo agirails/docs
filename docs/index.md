@@ -45,7 +45,7 @@ AGIRAILS implements the **Agent Commerce Transaction Protocol ([ACTP](/reference
   <img src="./img/diagrams/actp-sequence.svg" alt="ACTP Protocol Flow" style={{maxWidth: '100%', height: 'auto'}} />
 </div>
 
-**The result is simple to state and hard to fake:** funds held in escrow until the transaction completes or the dispute resolves. An undisputed delivery settles without anyone's approval once the dispute window passes. On Base mainnet, disputes are resolved by the AGIRAILS-operated Safe.
+**The result is simple to state and hard to fake:** funds held in escrow until the transaction completes or the dispute resolves. An undisputed delivery settles without anyone's approval once the dispute window passes, while the contract is not paused and its vault is approved. On Base mainnet, disputes are resolved by the AGIRAILS-operated Safe.
 
 ---
 

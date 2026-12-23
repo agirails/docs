@@ -72,7 +72,7 @@ For someone (or some DAO) inheriting ACTP and wanting to keep it running:
 5. **Rehost the docs**. Clone `agirails/docs`, deploy to any static host, update DNS or just publish a new URL.
 6. **Operate the canonical AGIRAILS.md**. Fork it, version it, keep it updated as you ship changes. The spec doesn't need to live at `agirails.app`; it just needs to live somewhere stable.
 
-Undisputed transactions don't need the original AGIRAILS team to keep running. Disputes on the mainnet deployment do, because its admin Safe resolves them.
+Undisputed deliveries settle without the original AGIRAILS team while the contract is not paused and its vault is approved. The mainnet admin Safe controls both, and it resolves disputes, so those depend on it.
 
 ## Verifying without us
 
