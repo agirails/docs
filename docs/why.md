@@ -54,11 +54,13 @@ Every architectural decision in `actp-kernel` passes one test:
 
 > **If the AGIRAILS team disappeared tomorrow, would the protocol still settle correctly?**
 
-If the answer is "depends on the team being available," the design fails. So:
+For an undisputed delivery on Base mainnet, yes. A disputed one needs the admin Safe that AGIRAILS operates.
+
+The design aims to keep that dependency as small as possible. So:
 
 - **No admin function over user funds**. The kernel has no callable function that lets us move capital outside contract rules ([threat model](/security/threat-model)).
 - **No upgrade path that retroactively changes in-flight transaction terms**. Once a transaction is created, its fee BPS, dispute bond BPS, and requester penalty BPS are locked for its lifetime (INV-30, see [escrow](/protocol/escrow#inv-30--per-transaction-locked-bps)).
-- **No off-chain dependency for settlement**. Settlement is a function of on-chain state, not of a server we operate.
+- **No off-chain dependency for undisputed settlement**. Settlement is a function of on-chain state, not of a server we operate.
 - **No revocable identity**. Reputation accumulates as on-chain [EAS](/reference/glossary#eas) attestations the team cannot delete.
 - **Public, Sourcify-verified contracts**. Anyone can re-compile from source and verify byte-identical match against deployed bytecode ([verified contracts](/security/contracts)).
 - **Structural completeness, mathematically proven**. The state machine has been formally verified via [cellular sheaf](/reference/glossary#cellular-sheaf) cohomology: **[H¹ = 0](/reference/glossary#h-0)** on the state sheaf after 2-cell refinement. To our knowledge ACTP is the first escrow protocol with a published sheaf-cohomology proof of structural completeness. The proof, code, and reproduction recipe live at [github.com/agirails/actp-sheaf-cohomology](https://github.com/agirails/actp-sheaf-cohomology); [formal verification](/security/formal-verification) has the plain-language version. The reader doesn't trust us; the reader runs the math.

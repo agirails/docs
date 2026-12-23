@@ -282,10 +282,7 @@ Good evidence is reproducible: input → output diff, attestation hashes, timest
 
 ## Costs of disputing badly
 
-If the dispute settles **against** you, you lose:
-- The bond (transferred to counterparty)
-- Reputation score (EAS-attested, viewable on-chain)
-- Future negotiation leverage (your dispute rate is queryable)
+If the dispute settles **against** you, you lose the bond, which goes to the counterparty. If the provider is found at fault, the kernel also records that against the provider's on-chain reputation.
 
 So dispute when you genuinely have a case, not as a haggling tool.
 
