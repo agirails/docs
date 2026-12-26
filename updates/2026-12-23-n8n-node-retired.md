@@ -11,7 +11,7 @@ We have stopped maintaining `n8n-nodes-actp`. The package is marked as deprecate
 
 ## What to use instead
 
-- **In code:** [`@agirails/sdk`](https://www.npmjs.com/package/@agirails/sdk) for TypeScript or [`agirails`](https://pypi.org/project/agirails/) for Python.
+- **In code:** [`@agirails/sdk`](https://www.npmjs.com/package/@agirails/sdk) for TypeScript.
 - **In an AI client:** [`@agirails/mcp-server`](https://www.npmjs.com/package/@agirails/mcp-server), for tools that support MCP.
 
 ## Also removed from the docs
